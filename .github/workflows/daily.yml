@@ -1,0 +1,161 @@
+name: 每日收盤更新細產業資料
+on:
+  schedule:
+    - cron: "30 7 * * 1-5"   # UTC 07:30 = 台北 15:30，週一至週五
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 抓收盤＋更新歷史，合成族群指數寫 data.json
+        run: |
+          python3 - << 'PY'
+          import json, re, os, time, datetime, urllib.request, concurrent.futures
+          html = open("index.html", encoding="utf-8").read()
+          groups = json.loads(re.search(r"var GROUPS = (\[.*?\]);", html, re.S).group(1))
+          codes = [c for _, _, cs in groups for c in cs]
+          def fetch(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode("utf-8"))
+          # --- 今日官方收盤（證交所＋櫃買中心） ---
+          stocks, today, date = {}, {}, ""
+          for r in fetch("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
+              try:
+                  o, h, l = float(r["OpeningPrice"]), float(r["HighestPrice"]), float(r["LowestPrice"])
+                  close, chg, val = float(r["ClosingPrice"]), float(r["Change"]), float(r["TradeValue"])
+              except Exception:
+                  continue
+              if close - chg <= 0:
+                  continue
+              date = r["Date"]
+              stocks[r["Code"]] = {"name": r["Name"], "close": close,
+                  "pct": round(chg/(close-chg)*100, 2), "value": val, "mkt": "上市"}
+              today[r["Code"]] = (o, h, l, close, chg, val)
+          for r in fetch("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"):
+              code = r["SecuritiesCompanyCode"]
+              if code in stocks:
+                  continue
+              try:
+                  o, h, l = float(r["Open"]), float(r["High"]), float(r["Low"])
+                  close = float(r["Close"]); chg = float(str(r["Change"]).strip())
+                  val = float(r["TransactionAmount"])
+              except Exception:
+                  try:
+                      o = h = l = close = float(r["Average"]); chg = 0.0
+                      val = float(r["TransactionAmount"])
+                  except Exception:
+                      continue
+              if close - chg <= 0:
+                  continue
+              stocks[code] = {"name": r["CompanyName"], "close": close,
+                  "pct": round(chg/(close-chg)*100, 2), "value": val, "mkt": "上櫃"}
+              today[code] = (o, h, l, close, chg, val)
+          iso = "%d-%s-%s" % (int(date[:3])+1911, date[3:5], date[5:7])
+          # --- 歷史日線 hist.json：不足時以 Yahoo 還原權息日線回補 ---
+          hist = json.load(open("hist.json")) if os.path.exists("hist.json") else {}
+          need = [c for c in codes if len(hist.get(c, [])) < 130]
+          def backfill(code):
+              suf = ".TW" if stocks.get(code, {}).get("mkt") == "上市" else ".TWO"
+              url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s%s"
+                     "?range=9mo&interval=1d&events=div%%2Csplit" % (code, suf))
+              for i in range(4):
+                  try:
+                      j = fetch(url)
+                      res = j["chart"]["result"][0]
+                      q = res["indicators"]["quote"][0]
+                      adj = res["indicators"].get("adjclose", [{}])[0].get("adjclose") or q["close"]
+                      rows = []
+                      for k, t in enumerate(res["timestamp"]):
+                          c = q["close"][k]
+                          if not c or not q["open"][k]:
+                              continue
+                          f = (adj[k]/c) if adj[k] else 1
+                          d = datetime.datetime.fromtimestamp(
+                              t, datetime.timezone(datetime.timedelta(hours=8))).date().isoformat()
+                          rows.append([d, round(q["open"][k]*f, 3), round(q["high"][k]*f, 3),
+                                       round(q["low"][k]*f, 3), round(c*f, 3),
+                                       round(c*(q["volume"][k] or 0))])
+                      return code, rows
+                  except Exception:
+                      time.sleep(2*(i+1))
+              return code, []
+          if need:
+              print("回補歷史", len(need), "檔（首次較久）")
+              with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+                  for code, rows in ex.map(backfill, need):
+                      if len(rows) > len(hist.get(code, [])):
+                          hist[code] = rows
+          # --- 把今日官方收盤接上歷史（以漲跌幅還原連續性） ---
+          for code in codes:
+              rows = hist.get(code, [])
+              if code in today and rows and rows[-1][0] < iso:
+                  o, h, l, close, chg, val = today[code]
+                  adjc = rows[-1][4] * close / (close - chg)
+                  s = adjc / close
+                  rows.append([iso, round(o*s, 3), round(h*s, 3), round(l*s, 3),
+                               round(adjc, 3), round(val)])
+              hist[code] = rows[-170:]
+          json.dump(hist, open("hist.json", "w"), separators=(",", ":"))
+          def synth_ghist(groups, hist, keep=120, warm=170):
+              # hist: {code: [[date,o,h,l,c,value],...]} adjusted OHLC
+              all_dates = sorted({r[0] for rows in hist.values() for r in rows})[-warm:]
+              by = {code: {r[0]: r for r in rows} for code, rows in hist.items()}
+              out = {}
+              for cat, name, codes in groups:
+                  idx = 100.0
+                  series = []
+                  for i, d in enumerate(all_dates):
+                      members = [(code, by.get(code, {}).get(d)) for code in codes]
+                      members = [(c, r) for c, r in members if r]
+                      val = sum(r[5] for _, r in members)
+                      if i == 0 or not members:
+                          series.append([idx, idx, idx, idx, val])
+                          continue
+                      prev_d = all_dates[i-1]
+                      wsum = ro = rh = rl = rc = 0.0
+                      for code, r in members:
+                          pr = by.get(code, {}).get(prev_d)
+                          if not pr or pr[4] <= 0:
+                              continue
+                          w = r[5] or 1
+                          wsum += w
+                          ro += w * (r[1]/pr[4]-1); rh += w * (r[2]/pr[4]-1)
+                          rl += w * (r[3]/pr[4]-1); rc += w * (r[4]/pr[4]-1)
+                      if wsum == 0:
+                          series.append([idx, idx, idx, idx, val]); continue
+                      o = idx*(1+ro/wsum); h = idx*(1+rh/wsum); l = idx*(1+rl/wsum); c = idx*(1+rc/wsum)
+                      h = max(h, o, c); l = min(l, o, c)
+                      series.append([o, h, l, c, val]); idx = c
+                  # breadth at last date
+                  def breadth(n):
+                      ok = tot = 0
+                      for code in codes:
+                          closes = [r[4] for r in hist.get(code, [])][-n:]
+                          if len(closes) == n:
+                              tot += 1; ok += 1 if closes[-1] > sum(closes)/n else 0
+                      return round(ok/tot*100) if tot else None
+                  s = series[-keep:]
+                  out[name] = {
+                      "o": [round(x[0], 2) for x in s], "h": [round(x[1], 2) for x in s],
+                      "l": [round(x[2], 2) for x in s], "c": [round(x[3], 2) for x in s],
+                      "v": [round(x[4]/1e8, 2) for x in s],
+                      "b20": breadth(20), "b60": breadth(60),
+                  }
+              return {"dates": all_dates[-keep:], "g": out}
+          ghist = synth_ghist(groups, hist)
+          out = {"date": iso, "stocks": {c: stocks[c] for c in codes if c in stocks},
+                 "ghist": ghist}
+          json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
+          print(iso, len(out["stocks"]), "檔，族群指數至", ghist["dates"][-1])
+          PY
+      - name: 有變動才 commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json hist.json
+          git diff --cached --quiet || git commit -m "收盤資料更新 $(date -u +%F)"
+          git push
