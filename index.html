@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>台股細產業戰情室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf0f3; --panel:#ffffff; --panel2:#f4f6f8; --ink:#16202b; --muted:#5d6b7a;
+  --line:#d8dee5; --up:#c81e1e; --down:#067647; --flat:#667085; --accent:#b54708;
+  --chip:#e4e9ee; --sel:#fff4e5;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1219;--panel:#141d28;--panel2:#101823;--ink:#e8eef4;--muted:#93a3b4;
+  --line:#263242;--up:#ff6b5e;--down:#32c98a;--flat:#93a3b4;--accent:#ffb25e;--chip:#1d2938;--sel:#2a2113;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 56px}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+
+/* summary */
+.sum{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sum>div{background:var(--panel);padding:14px 16px;min-width:0}
+.sum .lead h1{font-size:21px;line-height:1.35;margin:0 0 6px;font-weight:900;letter-spacing:.01em}
+.sum .lead p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}
+.k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.v{font-size:22px;font-weight:800;line-height:1.2}
+.v small{font-size:13px;font-weight:500;color:var(--muted)}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  background:var(--chip);border-radius:999px;padding:4px 10px;margin-top:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.dot.live{background:var(--down)}
+
+/* controls */
+.controls{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px}
+.crow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--panel);
+  border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+.search svg{flex:none;color:var(--muted)}
+.search input{border:0;background:none;outline:none;width:100%;min-height:44px;font-size:15px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#1a1206}}
+.legend{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.legend b{font-weight:800}
+
+/* heatmap */
+h2{font-size:16px;font-weight:900;margin:26px 0 4px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.6}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;
+  background:var(--panel);display:flex;flex-direction:column;gap:2px;min-height:86px}
+.tile .tn{font-size:14px;font-weight:800;line-height:1.3}
+.tile .tp{font-size:19px;font-weight:800}
+.tile .tm{font-size:11.5px;color:var(--muted)}
+.tile.sel{outline:2px solid var(--accent);outline-offset:-2px}
+
+/* ranking + detail */
+.split{display:grid;grid-template-columns:1.12fr .88fr;gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.panel>header{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel>header h3{margin:0;font-size:15px;font-weight:900}
+.panel>header span{color:var(--muted);font-size:12.5px}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;width:100%;
+  border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:10px 16px}
+.row:last-child{border-bottom:0}
+.row.sel{background:var(--sel)}
+.rank{font-size:15px;font-weight:800;color:var(--muted);text-align:center}
+.rname{font-weight:800;font-size:15px}
+.rmeta{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+.rpct{font-size:19px;font-weight:800;text-align:right}
+.rpct small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.empty{padding:28px 16px;color:var(--muted);text-align:center;font-size:14px}
+
+.dstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.dstats>div{background:var(--panel2);padding:10px 12px;min-width:0}
+.dstats .v{font-size:17px}
+.msort{margin-left:auto;display:flex;gap:6px}
+.msort button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 12px;font-size:13px;font-weight:700;min-height:36px}
+.msort button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.mrow{display:grid;grid-template-columns:1fr 92px 76px;gap:10px;align-items:center;
+  padding:9px 16px;border-bottom:1px solid var(--line);position:relative}
+.mrow:last-child{border-bottom:0}
+.mrow.hl{background:var(--sel)}
+.mname{font-weight:700;font-size:14.5px}
+.mcode{font-size:12px;color:var(--muted);margin-left:6px}
+.bar{height:6px;border-radius:3px;background:var(--chip);margin-top:5px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;left:50%;border-radius:3px}
+.mclose{text-align:right;font-weight:700}
+.mpct{text-align:right;font-weight:800}
+.mval{grid-column:2/4;text-align:right;font-size:12px;color:var(--muted);margin-top:-4px}
+
+/* notes / deploy */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.note h3{margin:0 0 8px;font-size:15px;font-weight:900}
+.note p,.note li{font-size:13.5px;line-height:1.75;color:var(--muted)}
+.note p{margin:0}.note ol{margin:0;padding-left:20px}
+.note b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);
+  border-radius:10px;padding:0 16px;font-weight:800;font-size:14px;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#1a1206}}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:800;font-size:14px;min-height:36px;display:flex;align-items:center}
+textarea{width:100%;height:260px;margin-top:8px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel2);color:var(--ink);padding:12px;font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.55}
+footer{margin-top:34px;color:var(--muted);font-size:12.5px;line-height:1.8}
+footer a{color:var(--accent);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;
+  padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:900px){
+  .sum{grid-template-columns:1fr 1fr}
+  .sum .lead{grid-column:1/-1}
+  .split{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}
+  .heat{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .legend{display:none}
+  .dstats{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="sum" aria-label="市場摘要">
+    <div class="lead">
+      <h1 id="headline">細產業強弱</h1>
+      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股。</p>
+      <span class="pill"><span class="dot" id="srcdot"></span><span id="srcstatus">載入中…</span></span>
+    </div>
+    <div><div class="k">資料日（收盤）</div><div class="v mono" id="sdate">–</div><div class="sub">盤後日線，非即時</div></div>
+    <div><div class="k">最強細產業</div><div class="v up" id="stop">–</div><div class="sub" id="stopsub">–</div></div>
+    <div><div class="k">最弱細產業</div><div class="v down" id="sbot">–</div><div class="sub" id="sbotsub">–</div></div>
+    <div><div class="k">成分股漲跌家數</div><div class="v mono" id="sbreadth">–</div><div class="sub" id="svalue">–</div></div>
+  </section>
+
+  <div class="controls">
+    <div class="crow">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜尋族群或個股：例 記憶體、2330、台積電" aria-label="搜尋族群或個股">
+      </label>
+      <div class="seg" role="group" aria-label="排序方式">
+        <button data-sort="wpct" aria-pressed="true">強弱</button>
+        <button data-sort="value" aria-pressed="false">資金</button>
+        <button data-sort="breadth" aria-pressed="false">齊漲度</button>
+      </div>
+      <span class="legend"><b class="up">紅＝漲</b>　<b class="down">綠＝跌</b></span>
+    </div>
+    <div class="chips" id="cats" role="group" aria-label="大類篩選"></div>
+  </div>
+
+  <h2>族群熱力圖</h2>
+  <p class="hint">顏色深淺＝成交值加權漲跌幅；金額＝該族群成分股成交值合計。錢在哪、勢在哪，一眼看完。</p>
+  <div class="heat" id="heat"></div>
+
+  <h2>強弱排行與成分股</h2>
+  <p class="hint">加權漲跌以成交值為權重（大錢的方向）；等權平均看族群是否齊漲齊跌，兩者差很多代表只有少數權值股在動。</p>
+  <div class="split">
+    <section class="panel" aria-label="細產業排行">
+      <header><h3 id="ranktitle">排行</h3><span id="rankmeta"></span></header>
+      <div class="rows" id="rows"></div>
+    </section>
+    <section class="panel" id="detail" aria-label="成分股明細">
+      <header><h3 id="dname">–</h3><span id="dcat"></span>
+        <span class="msort" role="group" aria-label="成分股排序">
+          <button data-msort="pct" aria-pressed="true">依漲跌</button>
+          <button data-msort="value" aria-pressed="false">依成交值</button>
+        </span>
+      </header>
+      <div class="dstats" id="dstats"></div>
+      <div id="members"></div>
+    </section>
+  </div>
+
+  <h2>怎麼用在選股</h2>
+  <p class="hint">細產業的價值不在預測大盤，在於先找到「錢正在進去的族群」，再從族群裡挑股，勝率比單打獨鬥高。</p>
+  <div class="grid3">
+    <div class="note"><h3>1. 先看族群，再看個股</h3>
+      <p>族群加權漲幅排前段、成交值占比放大、且<b>齊漲度高</b>（多數成分股一起漲），代表是族群行情不是單一個股消息。這種族群裡挑領漲股，續航通常比孤軍深入好。</p></div>
+    <div class="note"><h3>2. 分辨真強與假強</h3>
+      <p>加權漲很多但等權平均平平＝只有一檔權值股在拉；齊漲度低、領漲股已漲停＝追價風險高。反過來，族群重挫但龍頭抗跌，往往是下一波先回來的候選。</p></div>
+    <div class="note"><h3>3. 搭配你的中頻策略</h3>
+      <p>每月掃描選出的候選股，先查它屬哪個細產業：<b>族群在強勢區的優先，族群在最弱區的降權或跳過</b>。基本面選股＋族群順風，抱 15 天的邊際比較容易兌現。這是輔助濾網，不是買賣建議。</p></div>
+  </div>
+
+  <h2>放到 GitHub Pages，每天收盤自動更新</h2>
+  <p class="hint">證交所與櫃買中心的公開資料不開放瀏覽器跨站抓取，所以正確做法是讓 GitHub Actions 在盤後（台北 15:30）抓資料、寫成同目錄的 <span class="mono">data.json</span>，頁面開啟時讀它；讀不到就用內建快照，不會開天窗。</p>
+  <div class="grid3">
+    <div class="note"><h3>部署三步驟</h3>
+      <ol>
+        <li>下載單一 <b>index.html</b>，放到 repo 根目錄。</li>
+        <li>複製下方 workflow，存成 <b>.github/workflows/update.yml</b>。</li>
+        <li>repo 開啟 GitHub Pages，Actions 頁面手動跑一次產生 data.json，之後每個交易日自動更新。</li>
+      </ol>
+      <div class="btnrow">
+        <button class="btn primary" id="dl">下載 index.html</button>
+        <button class="btn" id="copyyaml">複製 workflow</button>
+        <button class="btn" id="refresh">重新抓取 data.json</button>
+      </div>
+    </div>
+    <div class="note" style="grid-column:span 2"><h3>每日更新 workflow（.github/workflows/update.yml）</h3>
+      <details>
+        <summary>展開看完整內容</summary>
+        <textarea id="yaml" readonly spellcheck="false" aria-label="GitHub Actions workflow 內容">name: 每日收盤更新細產業資料
+on:
+  schedule:
+    - cron: "30 7 * * 1-5"   # UTC 07:30 = 台北 15:30，週一至週五
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 抓證交所＋櫃買中心收盤資料，寫 data.json
+        run: |
+          python3 - << 'PY'
+          import json, urllib.request
+          def fetch(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode("utf-8"))
+          stocks, date = {}, ""
+          for r in fetch("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"):
+              try:
+                  close, chg = float(r["ClosingPrice"]), float(r["Change"])
+                  value = float(r["TradeValue"])
+              except Exception:
+                  continue
+              if close - chg <= 0:
+                  continue
+              date = r["Date"]
+              stocks[r["Code"]] = {"name": r["Name"], "close": close,
+                  "pct": round(chg / (close - chg) * 100, 2), "value": value, "mkt": "上市"}
+          for r in fetch("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"):
+              code = r["SecuritiesCompanyCode"]
+              if code in stocks:
+                  continue
+              try:
+                  close = float(r["Close"]); chg = float(str(r["Change"]).strip())
+                  value = float(r["TransactionAmount"])
+              except Exception:
+                  continue
+              if close - chg <= 0:
+                  continue
+              stocks[code] = {"name": r["CompanyName"], "close": close,
+                  "pct": round(chg / (close - chg) * 100, 2), "value": value, "mkt": "上櫃"}
+          # 民國年 1151218 -> 2026-12-18
+          y = int(date[:3]) + 1911
+          iso = "%d-%s-%s" % (y, date[3:5], date[5:7])
+          json.dump({"date": iso, "stocks": stocks},
+                    open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
+          print(iso, len(stocks), "檔")
+          PY
+      - name: 有變動才 commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "收盤資料更新 $(date -u +%F)"
+          git push
+</textarea>
+      </details>
+      <p style="margin-top:10px">國定假日跑到也沒關係：資料日沒變，data.json 內容相同就不會 commit。FinMind 需要 token 且有額度限制，這裡直接用交易所官方公開資料，免金鑰、免額度。</p>
+    </div>
+  </div>
+
+  <footer>
+    分類說明：本頁為自編的 XQ 風格細產業分類（參考 <a href="https://www.xq.com.tw/learn/advanced/industry/" target="_blank" rel="noopener">XQ 細產業指標</a> 的概念：把產業細分到百多個項目看類股輪動），非 XQ 官方分類，成分股以代表性個股為主、每檔只歸一個族群。<br>
+    資料來源：<a href="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL" target="_blank" rel="noopener">證交所公開資料</a>、<a href="https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes" target="_blank" rel="noopener">櫃買中心公開資料</a>，盤後日線。族群漲跌＝成分股以成交值加權；成交值占比的分母為本頁全部成分股合計，非全市場。<br>
+    本頁僅供研究參考，不構成投資建議。
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var GROUPS = [["半導體","IC設計",["2454","2379","3034","5269","5274","4966","2458","2401","6202","8016","3545","3592","6415"]],["半導體","ASIC與矽智財",["3443","3661","3035","3529","6533","6643","4968"]],["半導體","晶圓代工",["2330","2303","5347","6770","3105","3707"]],["半導體","記憶體",["2408","2344","2337","3260","8299","6531","4967","3006","5289"]],["半導體","封裝測試",["3711","6239","6147","8150","3264","2449","3374","6271","8131","6257"]],["半導體","半導體設備",["3680","3131","6187","3583","6196","6640","5443","8027","3413","1560","6438","2467"]],["半導體","半導體材料",["6488","5483","6182","3532","8070","3010","4768","4749","4770","8028"]],["半導體","探針卡與測試介面",["6515","6223","2360","3563","3587","6510","6683"]],["電子零組件","PCB硬板",["2313","2368","3044","2367","5439","8155","5469","6191"]],["電子零組件","載板與CCL",["3037","3189","8046","2383","6274","6213"]],["電子零組件","軟板FPC",["4958","6153","6269"]],["電子零組件","被動元件",["2327","2492","3026","2478","6173","2375","3236"]],["電子零組件","連接器",["3533","3023","3665","3605","6197","2392"]],["電子零組件","電源供應器",["2308","2301","6282","3015","6409","6412","6138","2436"]],["電子零組件","散熱",["3017","3324","2421","3653","6230","3483","8996"]],["電子零組件","機構件與滑軌",["3693","8210","2059","2354","2474"]],["電子零組件","石英元件",["3042","2484","3221","8289"]],["電子零組件","光學鏡頭",["3008","3406","3504","4976","6209","3362","6668"]],["電子零組件","面板與電子紙",["2409","3481","6116","3673","8069","4960"]],["電子零組件","LED與光電",["2393","3714","6261","3527","6168","3234"]],["電子零組件","太陽能與風電",["3576","6244","6477","6443","3708","6873","6869"]],["電子零組件","電池與儲能",["6781","3211","3323","5227","4739","4721"]],["電腦通訊","AI伺服器與ODM",["2317","2382","3231","6669","2356","2376","2357","2377","3515","3706"]],["電腦通訊","PC與週邊",["2353","2324","4938","2352","2365","2385","2439"]],["電腦通訊","工業電腦",["2395","3479","6414","6166","8050","3022","6579"]],["電腦通訊","網通設備",["2345","3596","6285","5388","3380","3558","4906","3704"]],["電腦通訊","消費電子",["2498","3047","6278","2388"]],["傳產","鋼鐵",["2002","2027","2014","2006","2031","9958","2020","2009"]],["傳產","塑化",["1301","1303","1326","6505","1305","1313"]],["傳產","水泥與建材",["1101","1102","1108","1802","1815","1809"]],["傳產","紡織成衣",["1476","1477","1402","1455","1464","1419","4401"]],["傳產","製鞋",["9904","9910","9802","9938"]],["傳產","汽車與零組件",["2207","2201","2227","1522","1536","1319","4551","2230","2206","2243"]],["傳產","自行車",["9921","9914","5306","8933"]],["傳產","工具機與機械",["2049","1597","1583","6609","1540","4510","1515"]],["傳產","重電與電纜",["1503","1513","1519","1504","1609","1605","1618","2371"]],["傳產","造紙",["1907","1904","1905","1909"]],["傳產","橡膠與輪胎",["2105","2106","2103","2101","2104"]],["傳產","特用化學",["1717","1711","1727","4763","1773","1723","6509"]],["傳產","食品",["1216","1227","1201","1210","1232","1256","1215"]],["傳產","生技製藥",["1795","4743","6446","6472","4162","1762","4119","1789"]],["傳產","醫療與保健",["4105","4126","4737","4137","4164","8436"]],["傳產","營建",["2542","5522","2548","2534","2520","2536","2597","5519"]],["傳產","能源與燃氣",["9931","9918","8926"]],["金融","銀行與金控",["2881","2882","2891","2886","2884","2892","2880","5880","2885","2883","2890","5876","2801","2834"]],["金融","證券與期貨",["6005","2855","6024","6023","6015"]],["金融","保險",["2832","2850","2852","2816"]],["金融","租賃",["5871","9941","6592","6958"]],["服務與運輸","貨櫃航運",["2603","2609","2615"]],["服務與運輸","散裝航運",["2606","2637","2612","2605","5608"]],["服務與運輸","航空",["2618","2610","6757","2646"]],["服務與運輸","觀光餐飲",["2731","5706","2727","2753","2729","2707","2723"]],["服務與運輸","百貨零售",["2912","5903","8454","2903"]],["服務與運輸","電信",["2412","3045","4904"]],["服務與運輸","遊戲",["3293","3546","3083","6111","5478","4946"]],["服務與運輸","軟體與資服",["2453","6214","3029","3130","8044","6752"]],["電腦通訊","電子通路",["2347","3702","3036","8112","2397"]],["傳產","國防航太",["2634","6753","2208","4541","3004"]],["傳產","環保綠能",["6803","8341","8473","8927"]]];
+var BAKED = {"date":"2026-12-18","stocks":{"2454":{"name":"聯發科","close":3630.0,"pct":0.55,"value":40615626053.0,"mkt":"上市"},"2379":{"name":"瑞昱","close":703.0,"pct":3.38,"value":6186555610.0,"mkt":"上市"},"3034":{"name":"聯詠","close":439.0,"pct":1.27,"value":1357246769.0,"mkt":"上市"},"5269":{"name":"祥碩","close":1210.0,"pct":2.54,"value":2001104185.0,"mkt":"上市"},"5274":{"name":"信驊","close":12440.0,"pct":-3.0,"value":8694962350.0,"mkt":"上櫃"},"4966":{"name":"譜瑞-KY","close":365.5,"pct":-1.35,"value":264946555.0,"mkt":"上櫃"},"2458":{"name":"義隆","close":108.0,"pct":0.47,"value":212767778.0,"mkt":"上市"},"2401":{"name":"凌陽","close":19.25,"pct":-1.03,"value":25159426.0,"mkt":"上市"},"6202":{"name":"盛群","close":41.5,"pct":0.0,"value":20723110.0,"mkt":"上市"},"8016":{"name":"矽創","close":252.0,"pct":0.2,"value":137696867.0,"mkt":"上市"},"3545":{"name":"敦泰","close":38.0,"pct":2.84,"value":35202581.0,"mkt":"上市"},"3592":{"name":"瑞鼎","close":187.0,"pct":0.0,"value":40691677.0,"mkt":"上市"},"6415":{"name":"矽力*-KY","close":330.5,"pct":-2.65,"value":1195019871.0,"mkt":"上市"},"3443":{"name":"創意","close":6760.0,"pct":-1.96,"value":19379347010.0,"mkt":"上市"},"3661":{"name":"世芯-KY","close":4585.0,"pct":2.34,"value":23160955375.0,"mkt":"上市"},"3035":{"name":"智原","close":193.0,"pct":0.26,"value":2779527669.0,"mkt":"上市"},"3529":{"name":"力旺","close":3470.0,"pct":8.1,"value":3117452150.0,"mkt":"上櫃"},"6533":{"name":"晶心科","close":244.5,"pct":4.26,"value":1172301837.0,"mkt":"上市"},"6643":{"name":"M31","close":333.0,"pct":1.99,"value":179657771.0,"mkt":"上櫃"},"4968":{"name":"立積","close":73.8,"pct":2.93,"value":36875332.0,"mkt":"上市"},"2330":{"name":"台積電","close":2125.0,"pct":1.67,"value":115684916275.0,"mkt":"上市"},"2303":{"name":"聯電","close":86.0,"pct":-0.12,"value":11098762473.0,"mkt":"上市"},"5347":{"name":"世界","close":116.0,"pct":-0.43,"value":719850285.0,"mkt":"上櫃"},"6770":{"name":"力積電","close":47.4,"pct":-3.27,"value":3431812957.0,"mkt":"上市"},"3105":{"name":"穩懋","close":586.0,"pct":0.17,"value":39142136285.0,"mkt":"上櫃"},"3707":{"name":"漢磊","close":44.85,"pct":-1.32,"value":143402103.0,"mkt":"上櫃"},"2408":{"name":"南亞科","close":289.0,"pct":-8.98,"value":23952436873.0,"mkt":"上市"},"2344":{"name":"華邦電","close":101.5,"pct":-9.78,"value":13063775508.0,"mkt":"上市"},"2337":{"name":"旺宏","close":62.4,"pct":-1.73,"value":2525775062.0,"mkt":"上市"},"3260":{"name":"威剛","close":318.0,"pct":1.6,"value":5646993300.0,"mkt":"上櫃"},"8299":{"name":"群聯","close":1505.0,"pct":-3.53,"value":6242207700.0,"mkt":"上櫃"},"6531":{"name":"愛普*","close":440.0,"pct":-5.68,"value":979088389.0,"mkt":"上市"},"4967":{"name":"十銓","close":208.0,"pct":-1.42,"value":408213215.0,"mkt":"上市"},"3006":{"name":"晶豪科","close":187.0,"pct":-3.36,"value":1491774573.0,"mkt":"上市"},"5289":{"name":"宜鼎","close":753.0,"pct":-2.21,"value":1274031443.0,"mkt":"上櫃"},"3711":{"name":"日月光投控","close":526.0,"pct":-1.5,"value":16921443241.0,"mkt":"上市"},"6239":{"name":"力成","close":192.5,"pct":-0.52,"value":1253929882.0,"mkt":"上市"},"6147":{"name":"頎邦","close":134.0,"pct":-1.47,"value":2209825970.0,"mkt":"上櫃"},"8150":{"name":"南茂","close":63.6,"pct":-2.9,"value":638815836.0,"mkt":"上市"},"3264":{"name":"欣銓","close":147.5,"pct":-3.91,"value":1984526818.0,"mkt":"上櫃"},"2449":{"name":"京元電子","close":171.0,"pct":-0.58,"value":11767970915.0,"mkt":"上市"},"3374":{"name":"精材","close":272.5,"pct":-2.33,"value":3480669840.0,"mkt":"上櫃"},"6271":{"name":"同欣電","close":202.5,"pct":-1.7,"value":715266819.0,"mkt":"上市"},"8131":{"name":"福懋科","close":44.55,"pct":-1.98,"value":45429721.0,"mkt":"上市"},"6257":{"name":"矽格","close":136.0,"pct":-3.2,"value":691066841.0,"mkt":"上市"},"3680":{"name":"家登","close":377.0,"pct":0.0,"value":352536369.0,"mkt":"上櫃"},"3131":{"name":"弘塑","close":1155.0,"pct":-5.33,"value":1202132385.0,"mkt":"上櫃"},"6187":{"name":"萬潤","close":708.0,"pct":-3.15,"value":1915612651.0,"mkt":"上櫃"},"3583":{"name":"辛耘","close":380.0,"pct":-1.43,"value":441012676.0,"mkt":"上市"},"6196":{"name":"帆宣","close":305.5,"pct":0.83,"value":428359008.0,"mkt":"上市"},"6640":{"name":"均華","close":644.0,"pct":-0.16,"value":67015141.0,"mkt":"上櫃"},"5443":{"name":"均豪","close":75.5,"pct":-1.31,"value":76384615.0,"mkt":"上櫃"},"8027":{"name":"鈦昇","close":113.0,"pct":0.89,"value":153514728.0,"mkt":"上櫃"},"3413":{"name":"京鼎","close":240.5,"pct":0.21,"value":108403422.0,"mkt":"上市"},"1560":{"name":"中砂","close":620.0,"pct":-2.21,"value":1189185534.0,"mkt":"上市"},"6438":{"name":"迅得","close":125.5,"pct":-1.95,"value":31895935.0,"mkt":"上市"},"2467":{"name":"志聖","close":271.5,"pct":-1.99,"value":774835527.0,"mkt":"上市"},"6488":{"name":"環球晶","close":529.0,"pct":-0.75,"value":5713557831.0,"mkt":"上櫃"},"5483":{"name":"中美晶","close":144.5,"pct":1.76,"value":952086553.0,"mkt":"上櫃"},"6182":{"name":"合晶","close":60.4,"pct":-0.66,"value":1109816223.0,"mkt":"上櫃"},"3532":{"name":"台勝科","close":188.0,"pct":-0.53,"value":888233870.0,"mkt":"上市"},"8070":{"name":"長華*","close":40.4,"pct":1.13,"value":148026563.0,"mkt":"上市"},"3010":{"name":"華立","close":109.0,"pct":0.93,"value":189033224.0,"mkt":"上市"},"4768":{"name":"晶呈科技","close":215.0,"pct":-2.49,"value":50402531.0,"mkt":"上櫃"},"4749":{"name":"新應材","close":596.0,"pct":-1.65,"value":263683977.0,"mkt":"上櫃"},"4770":{"name":"上品","close":245.0,"pct":0.82,"value":72827510.0,"mkt":"上市"},"8028":{"name":"昇陽半導體","close":140.5,"pct":-1.75,"value":312725367.0,"mkt":"上市"},"6515":{"name":"穎崴","close":3105.0,"pct":-7.04,"value":2411744500.0,"mkt":"上市"},"6223":{"name":"旺矽","close":3745.0,"pct":-9.98,"value":5985850485.0,"mkt":"上櫃"},"2360":{"name":"致茂","close":987.0,"pct":-3.24,"value":5692500201.0,"mkt":"上市"},"3563":{"name":"牧德","close":592.0,"pct":2.6,"value":811138725.0,"mkt":"上市"},"3587":{"name":"閎康","close":165.5,"pct":0.3,"value":51123893.0,"mkt":"上櫃"},"6510":{"name":"精測","close":2015.0,"pct":-7.57,"value":1896211360.0,"mkt":"上櫃"},"6683":{"name":"雍智科技","close":720.0,"pct":-5.64,"value":434260352.0,"mkt":"上櫃"},"2313":{"name":"華通","close":187.0,"pct":0.54,"value":13456789052.0,"mkt":"上市"},"2368":{"name":"金像電","close":680.0,"pct":-5.29,"value":13396939258.0,"mkt":"上市"},"3044":{"name":"健鼎","close":524.0,"pct":-1.87,"value":2280454023.0,"mkt":"上市"},"2367":{"name":"燿華","close":35.95,"pct":-3.23,"value":401108471.0,"mkt":"上市"},"5439":{"name":"高技","close":105.5,"pct":-3.65,"value":103700270.0,"mkt":"上櫃"},"8155":{"name":"博智","close":167.5,"pct":-4.29,"value":220515266.0,"mkt":"上櫃"},"5469":{"name":"瀚宇博","close":65.7,"pct":-1.65,"value":97367714.0,"mkt":"上市"},"6191":{"name":"精成科","close":72.3,"pct":-0.14,"value":105517130.0,"mkt":"上市"},"3037":{"name":"欣興","close":633.0,"pct":-3.51,"value":31203358147.0,"mkt":"上市"},"3189":{"name":"景碩","close":411.0,"pct":-7.95,"value":18094916503.0,"mkt":"上市"},"8046":{"name":"南電","close":505.0,"pct":-6.31,"value":1968322907.0,"mkt":"上市"},"2383":{"name":"台光電","close":3780.0,"pct":-5.74,"value":18200081830.0,"mkt":"上市"},"6274":{"name":"台燿","close":576.0,"pct":-8.13,"value":2501802712.0,"mkt":"上櫃"},"6213":{"name":"聯茂","close":471.0,"pct":-8.9,"value":19556403165.0,"mkt":"上市"},"4958":{"name":"臻鼎-KY","close":294.0,"pct":-4.85,"value":9536419678.0,"mkt":"上市"},"6153":{"name":"嘉聯益","close":12.95,"pct":1.57,"value":24521247.0,"mkt":"上市"},"6269":{"name":"台郡","close":52.6,"pct":-1.87,"value":236599932.0,"mkt":"上市"},"2327":{"name":"國巨*","close":346.5,"pct":-1.28,"value":13735025041.0,"mkt":"上市"},"2492":{"name":"華新科","close":225.5,"pct":-6.24,"value":6430500487.0,"mkt":"上市"},"3026":{"name":"禾伸堂","close":349.0,"pct":-5.29,"value":5214875410.0,"mkt":"上市"},"2478":{"name":"大毅","close":80.8,"pct":-2.18,"value":111562419.0,"mkt":"上市"},"6173":{"name":"信昌電","close":151.5,"pct":-3.5,"value":1355703606.0,"mkt":"上櫃"},"2375":{"name":"凱美","close":81.1,"pct":-1.7,"value":104651756.0,"mkt":"上市"},"3236":{"name":"千如","close":34.6,"pct":-2.4,"value":46005492.0,"mkt":"上櫃"},"3533":{"name":"嘉澤","close":1770.0,"pct":2.61,"value":3355504510.0,"mkt":"上市"},"3023":{"name":"信邦","close":284.0,"pct":-0.18,"value":477169134.0,"mkt":"上市"},"3665":{"name":"貿聯-KY","close":1335.0,"pct":0.38,"value":4557476630.0,"mkt":"上市"},"3605":{"name":"宏致","close":110.5,"pct":-1.78,"value":1335172254.0,"mkt":"上市"},"6197":{"name":"佳必琪","close":200.5,"pct":-0.74,"value":141740227.0,"mkt":"上市"},"2392":{"name":"正崴","close":27.4,"pct":0.74,"value":22078460.0,"mkt":"上市"},"2308":{"name":"台達電","close":1050.0,"pct":1.45,"value":15582434565.0,"mkt":"上市"},"2301":{"name":"光寶科","close":211.0,"pct":-1.17,"value":4581146096.0,"mkt":"上市"},"6282":{"name":"康舒","close":33.05,"pct":-1.05,"value":154137563.0,"mkt":"上市"},"3015":{"name":"全漢","close":40.35,"pct":-0.62,"value":7253585.0,"mkt":"上市"},"6409":{"name":"旭隼","close":741.0,"pct":2.35,"value":309790241.0,"mkt":"上市"},"6412":{"name":"群電","close":51.0,"pct":-0.97,"value":40960667.0,"mkt":"上市"},"6138":{"name":"茂達","close":192.5,"pct":-0.52,"value":37766729.0,"mkt":"上櫃"},"2436":{"name":"偉詮電","close":46.1,"pct":-0.97,"value":62507319.0,"mkt":"上市"},"3017":{"name":"奇鋐","close":2505.0,"pct":-2.91,"value":10604921610.0,"mkt":"上市"},"3324":{"name":"雙鴻","close":886.0,"pct":2.67,"value":5297529016.0,"mkt":"上櫃"},"2421":{"name":"建準","close":121.5,"pct":-0.82,"value":93042507.0,"mkt":"上市"},"3653":{"name":"健策","close":5425.0,"pct":-1.45,"value":11829311425.0,"mkt":"上市"},"6230":{"name":"尼得科超眾","close":77.8,"pct":1.97,"value":1582146.0,"mkt":"上市"},"3483":{"name":"力致","close":50.5,"pct":2.54,"value":19208284.0,"mkt":"上櫃"},"8996":{"name":"高力","close":1360.0,"pct":9.24,"value":8028536315.0,"mkt":"上市"},"3693":{"name":"營邦","close":459.0,"pct":0.11,"value":432886103.0,"mkt":"上櫃"},"8210":{"name":"勤誠","close":436.5,"pct":-0.34,"value":336932719.0,"mkt":"上市"},"2059":{"name":"川湖","close":5860.0,"pct":-2.17,"value":4534861850.0,"mkt":"上市"},"2354":{"name":"鴻準","close":45.95,"pct":-1.39,"value":207119428.0,"mkt":"上市"},"2474":{"name":"可成","close":192.0,"pct":-4.0,"value":790063002.0,"mkt":"上市"},"3042":{"name":"晶技","close":122.0,"pct":-2.79,"value":315771563.0,"mkt":"上市"},"2484":{"name":"希華","close":50.2,"pct":-4.38,"value":223261940.0,"mkt":"上市"},"3221":{"name":"台嘉碩","close":38.55,"pct":-1.78,"value":68549555.0,"mkt":"上櫃"},"8289":{"name":"泰藝","close":38.3,"pct":-5.43,"value":24732132.0,"mkt":"上櫃"},"3008":{"name":"大立光","close":4030.0,"pct":-5.84,"value":8581370405.0,"mkt":"上市"},"3406":{"name":"玉晶光","close":676.0,"pct":-1.46,"value":3411715595.0,"mkt":"上市"},"3504":{"name":"揚明光","close":43.05,"pct":-1.94,"value":12231223.0,"mkt":"上市"},"4976":{"name":"佳凌","close":26.55,"pct":-1.67,"value":16352219.0,"mkt":"上市"},"6209":{"name":"今國光","close":47.45,"pct":-1.76,"value":167657786.0,"mkt":"上市"},"3362":{"name":"先進光","close":87.7,"pct":-1.57,"value":55553885.0,"mkt":"上櫃"},"6668":{"name":"中揚光","close":34.05,"pct":-2.71,"value":14616177.0,"mkt":"上市"},"2409":{"name":"友達","close":22.2,"pct":-3.27,"value":3128415997.0,"mkt":"上市"},"3481":{"name":"群創","close":31.15,"pct":-2.81,"value":3149731057.0,"mkt":"上市"},"6116":{"name":"彩晶","close":11.0,"pct":0.46,"value":213665497.0,"mkt":"上市"},"3673":{"name":"TPK-KY","close":51.0,"pct":-2.3,"value":144521376.0,"mkt":"上市"},"8069":{"name":"元太","close":137.5,"pct":2.23,"value":1213896094.0,"mkt":"上櫃"},"4960":{"name":"誠美材","close":22.25,"pct":0.0,"value":122520597.0,"mkt":"上市"},"2393":{"name":"億光","close":58.3,"pct":-1.69,"value":152588570.0,"mkt":"上市"},"3714":{"name":"富采","close":73.8,"pct":-1.07,"value":129773312.0,"mkt":"上市"},"6261":{"name":"久元","close":56.8,"pct":-0.35,"value":17269015.0,"mkt":"上櫃"},"3527":{"name":"聚積","close":34.8,"pct":-3.06,"value":3125644.0,"mkt":"上櫃"},"6168":{"name":"宏齊","close":23.05,"pct":0.66,"value":33775100.0,"mkt":"上市"},"3234":{"name":"光環","close":125.0,"pct":-0.4,"value":573811150.0,"mkt":"上櫃"},"3576":{"name":"聯合再生","close":14.3,"pct":0.7,"value":151439738.0,"mkt":"上市"},"6244":{"name":"茂迪","close":16.95,"pct":-2.02,"value":68723073.0,"mkt":"上櫃"},"6477":{"name":"安集","close":25.55,"pct":1.39,"value":25784349.0,"mkt":"上市"},"6443":{"name":"元晶","close":23.35,"pct":1.52,"value":132278873.0,"mkt":"上市"},"3708":{"name":"上緯投控","close":92.4,"pct":2.44,"value":49954707.0,"mkt":"上市"},"6873":{"name":"泓德能源","close":37.0,"pct":-2.63,"value":19446610.0,"mkt":"上市"},"6869":{"name":"雲豹能源","close":54.4,"pct":-0.55,"value":15372324.0,"mkt":"上市"},"6781":{"name":"AES-KY","close":659.0,"pct":-0.75,"value":232580252.0,"mkt":"上市"},"3211":{"name":"順達","close":163.0,"pct":-3.26,"value":543083678.0,"mkt":"上櫃"},"3323":{"name":"加百裕","close":21.6,"pct":-0.23,"value":2611395.0,"mkt":"上櫃"},"5227":{"name":"立凱-KY","close":24.8,"pct":0.4,"value":4541147.0,"mkt":"上櫃"},"4739":{"name":"康普","close":64.0,"pct":-0.62,"value":24025995.0,"mkt":"上市"},"4721":{"name":"美琪瑪","close":55.6,"pct":0.0,"value":19788661.0,"mkt":"上櫃"},"2317":{"name":"鴻海","close":222.5,"pct":3.01,"value":11713935244.0,"mkt":"上市"},"2382":{"name":"廣達","close":281.0,"pct":3.88,"value":12295965575.0,"mkt":"上市"},"3231":{"name":"緯創","close":148.5,"pct":3.12,"value":8987796981.0,"mkt":"上市"},"6669":{"name":"緯穎","close":1600.0,"pct":2.24,"value":18689386975.0,"mkt":"上市"},"2356":{"name":"英業達","close":41.3,"pct":2.48,"value":842115311.0,"mkt":"上市"},"2376":{"name":"技嘉","close":238.0,"pct":-0.42,"value":4998640355.0,"mkt":"上市"},"2357":{"name":"華碩","close":768.0,"pct":1.19,"value":4499370360.0,"mkt":"上市"},"2377":{"name":"微星","close":128.0,"pct":2.4,"value":655187569.0,"mkt":"上市"},"3515":{"name":"華擎","close":175.0,"pct":-1.41,"value":40668557.0,"mkt":"上市"},"3706":{"name":"神達","close":65.3,"pct":2.03,"value":1873736939.0,"mkt":"上市"},"2353":{"name":"宏碁","close":28.25,"pct":0.36,"value":321306100.0,"mkt":"上市"},"2324":{"name":"仁寶","close":25.1,"pct":1.21,"value":1154194549.0,"mkt":"上市"},"4938":{"name":"和碩","close":82.6,"pct":1.35,"value":612991971.0,"mkt":"上市"},"2352":{"name":"佳世達","close":27.2,"pct":5.63,"value":259516040.0,"mkt":"上市"},"2365":{"name":"昆盈","close":25.4,"pct":9.96,"value":189969088.0,"mkt":"上市"},"2385":{"name":"群光","close":94.6,"pct":0.64,"value":241066713.0,"mkt":"上市"},"2439":{"name":"美律","close":54.9,"pct":-0.54,"value":53913943.0,"mkt":"上市"},"2395":{"name":"研華","close":776.0,"pct":9.92,"value":8140313217.0,"mkt":"上市"},"3479":{"name":"安勤","close":112.5,"pct":2.74,"value":139024756.0,"mkt":"上櫃"},"6414":{"name":"樺漢","close":341.5,"pct":8.59,"value":1110057016.0,"mkt":"上市"},"6166":{"name":"凌華","close":127.0,"pct":9.96,"value":665076295.0,"mkt":"上市"},"8050":{"name":"廣積","close":64.9,"pct":9.81,"value":964737171.0,"mkt":"上櫃"},"3022":{"name":"威強電","close":92.6,"pct":6.07,"value":747343363.0,"mkt":"上市"},"6579":{"name":"研揚","close":158.5,"pct":3.59,"value":255325843.0,"mkt":"上市"},"2345":{"name":"智邦","close":1840.0,"pct":0.55,"value":13622620065.0,"mkt":"上市"},"3596":{"name":"智易","close":157.0,"pct":2.61,"value":616254827.0,"mkt":"上市"},"6285":{"name":"啟碁","close":252.0,"pct":-1.37,"value":15898587670.0,"mkt":"上市"},"5388":{"name":"中磊","close":77.1,"pct":1.05,"value":887552862.0,"mkt":"上市"},"3380":{"name":"明泰","close":27.75,"pct":-0.54,"value":27407874.0,"mkt":"上市"},"3558":{"name":"神準","close":108.5,"pct":9.82,"value":66413535.0,"mkt":"上櫃"},"4906":{"name":"正文","close":32.85,"pct":-1.35,"value":197947713.0,"mkt":"上市"},"3704":{"name":"合勤控","close":46.25,"pct":-2.84,"value":1285187126.0,"mkt":"上市"},"2498":{"name":"宏達電","close":31.55,"pct":0.64,"value":82705776.0,"mkt":"上市"},"3047":{"name":"訊舟","close":13.05,"pct":-2.97,"value":10234219.0,"mkt":"上市"},"6278":{"name":"台表科","close":172.0,"pct":-1.43,"value":1186075215.0,"mkt":"上市"},"2388":{"name":"威盛","close":49.2,"pct":-1.6,"value":59569841.0,"mkt":"上市"},"2002":{"name":"中鋼","close":17.5,"pct":2.34,"value":808110375.0,"mkt":"上市"},"2027":{"name":"大成鋼","close":47.15,"pct":-0.32,"value":1189250423.0,"mkt":"上市"},"2014":{"name":"中鴻","close":12.9,"pct":1.98,"value":23290955.0,"mkt":"上市"},"2006":{"name":"東和鋼鐵","close":87.1,"pct":0.11,"value":202803507.0,"mkt":"上市"},"2031":{"name":"新光鋼","close":42.1,"pct":-1.06,"value":14327991.0,"mkt":"上市"},"9958":{"name":"世紀鋼","close":60.5,"pct":-0.17,"value":102282440.0,"mkt":"上市"},"2020":{"name":"美亞","close":21.65,"pct":0.93,"value":7985123.0,"mkt":"上市"},"2009":{"name":"第一銅","close":28.65,"pct":1.24,"value":16707940.0,"mkt":"上市"},"1301":{"name":"台塑","close":57.7,"pct":0.17,"value":9020425209.0,"mkt":"上市"},"1303":{"name":"南亞","close":197.0,"pct":-8.58,"value":25314051360.0,"mkt":"上市"},"1326":{"name":"台化","close":57.7,"pct":-0.17,"value":1049084742.0,"mkt":"上市"},"6505":{"name":"台塑化","close":72.3,"pct":-2.69,"value":3050813307.0,"mkt":"上市"},"1305":{"name":"華夏","close":9.29,"pct":-0.64,"value":7204438.0,"mkt":"上市"},"1313":{"name":"聯成","close":10.0,"pct":-0.5,"value":17880683.0,"mkt":"上市"},"1101":{"name":"台泥","close":23.6,"pct":1.94,"value":752710301.0,"mkt":"上市"},"1102":{"name":"亞泥","close":32.3,"pct":1.73,"value":348449777.0,"mkt":"上市"},"1108":{"name":"幸福","close":10.05,"pct":-0.99,"value":1514167.0,"mkt":"上市"},"1802":{"name":"台玻","close":54.1,"pct":-7.68,"value":13959942586.0,"mkt":"上市"},"1815":{"name":"富喬","close":100.0,"pct":-6.1,"value":7150941536.0,"mkt":"上櫃"},"1809":{"name":"中釉","close":29.6,"pct":-1.82,"value":37313741.0,"mkt":"上市"},"1476":{"name":"儒鴻","close":390.5,"pct":-1.51,"value":428514676.0,"mkt":"上市"},"1477":{"name":"聚陽","close":300.0,"pct":0.84,"value":763670199.0,"mkt":"上市"},"1402":{"name":"遠東新","close":26.05,"pct":3.37,"value":980334525.0,"mkt":"上市"},"1455":{"name":"集盛","close":7.76,"pct":0.65,"value":3087711.0,"mkt":"上市"},"1464":{"name":"得力","close":9.48,"pct":0.0,"value":1705472.0,"mkt":"上市"},"1419":{"name":"新紡","close":55.0,"pct":-0.18,"value":2241109.0,"mkt":"上市"},"4401":{"name":"東隆興","close":12.75,"pct":0.0,"value":166259.0,"mkt":"上櫃"},"9904":{"name":"寶成","close":24.05,"pct":0.84,"value":261471989.0,"mkt":"上市"},"9910":{"name":"豐泰","close":57.4,"pct":0.53,"value":138707258.0,"mkt":"上市"},"9802":{"name":"鈺齊-KY","close":59.2,"pct":2.42,"value":21110706.0,"mkt":"上市"},"9938":{"name":"百和","close":31.45,"pct":4.14,"value":43901648.0,"mkt":"上市"},"2207":{"name":"和泰車","close":557.0,"pct":0.36,"value":418243408.0,"mkt":"上市"},"2201":{"name":"裕隆","close":23.0,"pct":0.88,"value":36283398.0,"mkt":"上市"},"2227":{"name":"裕日車","close":34.0,"pct":0.0,"value":480956.0,"mkt":"上市"},"1522":{"name":"堤維西","close":21.7,"pct":4.83,"value":23764702.0,"mkt":"上市"},"1536":{"name":"和大","close":39.15,"pct":3.71,"value":187544320.0,"mkt":"上市"},"1319":{"name":"東陽","close":73.4,"pct":1.52,"value":269603738.0,"mkt":"上市"},"4551":{"name":"智伸科","close":127.5,"pct":0.79,"value":66636801.0,"mkt":"上市"},"2230":{"name":"泰茂","close":14.95,"pct":2.4,"value":718913.0,"mkt":"上櫃"},"2206":{"name":"三陽工業","close":60.1,"pct":-0.66,"value":29135113.0,"mkt":"上市"},"2243":{"name":"宏旭-KY","close":25.4,"pct":-1.55,"value":4818677.0,"mkt":"上市"},"9921":{"name":"巨大","close":93.3,"pct":9.89,"value":440028881.0,"mkt":"上市"},"9914":{"name":"美利達","close":65.0,"pct":6.04,"value":154238484.0,"mkt":"上市"},"5306":{"name":"桂盟","close":84.1,"pct":1.08,"value":5543778.0,"mkt":"上市"},"8933":{"name":"愛地雅","close":3.45,"pct":-0.58,"value":134598.0,"mkt":"上櫃"},"2049":{"name":"上銀","close":348.0,"pct":8.58,"value":7441922962.0,"mkt":"上市"},"1597":{"name":"直得","close":127.5,"pct":9.91,"value":336945379.0,"mkt":"上市"},"1583":{"name":"程泰","close":44.45,"pct":1.02,"value":537754.0,"mkt":"上市"},"6609":{"name":"瀧澤科","close":45.0,"pct":9.89,"value":104086568.0,"mkt":"上櫃"},"1540":{"name":"喬福","close":17.05,"pct":-0.29,"value":1379320.0,"mkt":"上市"},"4510":{"name":"高鋒","close":42.35,"pct":9.43,"value":325664000.0,"mkt":"上櫃"},"1515":{"name":"力山","close":23.3,"pct":0.87,"value":8968986.0,"mkt":"上市"},"1503":{"name":"士電","close":166.5,"pct":1.52,"value":288102258.0,"mkt":"上市"},"1513":{"name":"中興電","close":138.5,"pct":1.47,"value":228933882.0,"mkt":"上市"},"1519":{"name":"華城","close":617.0,"pct":5.65,"value":3711154502.0,"mkt":"上市"},"1504":{"name":"東元","close":57.7,"pct":0.52,"value":203882112.0,"mkt":"上市"},"1609":{"name":"大亞","close":27.15,"pct":1.12,"value":60664366.0,"mkt":"上市"},"1605":{"name":"華新","close":28.9,"pct":-0.86,"value":519431455.0,"mkt":"上市"},"1618":{"name":"合機","close":29.8,"pct":1.02,"value":5608863.0,"mkt":"上市"},"2371":{"name":"大同","close":25.1,"pct":0.8,"value":381830914.0,"mkt":"上市"},"1907":{"name":"永豐餘","close":24.15,"pct":1.05,"value":24827464.0,"mkt":"上市"},"1904":{"name":"正隆","close":19.1,"pct":-0.52,"value":24450559.0,"mkt":"上市"},"1905":{"name":"華紙","close":9.5,"pct":1.82,"value":10348976.0,"mkt":"上市"},"1909":{"name":"榮成","close":8.1,"pct":0.0,"value":21188040.0,"mkt":"上市"},"2105":{"name":"正新","close":28.2,"pct":-0.7,"value":1098173038.0,"mkt":"上市"},"2106":{"name":"建大","close":13.25,"pct":0.38,"value":5759536.0,"mkt":"上市"},"2103":{"name":"台橡","close":19.5,"pct":-0.76,"value":45745076.0,"mkt":"上市"},"2101":{"name":"南港","close":25.1,"pct":0.2,"value":75310928.0,"mkt":"上市"},"2104":{"name":"國際中橡","close":7.98,"pct":-1.48,"value":23340824.0,"mkt":"上市"},"1717":{"name":"長興","close":48.3,"pct":-1.63,"value":143458325.0,"mkt":"上市"},"1711":{"name":"永光","close":31.85,"pct":-1.24,"value":84919089.0,"mkt":"上市"},"1727":{"name":"中華化","close":60.9,"pct":-0.98,"value":43962305.0,"mkt":"上市"},"4763":{"name":"材料*-KY","close":30.95,"pct":1.14,"value":342687353.0,"mkt":"上市"},"1773":{"name":"勝一","close":135.5,"pct":1.12,"value":58617420.0,"mkt":"上市"},"1723":{"name":"中碳","close":68.7,"pct":0.29,"value":39038466.0,"mkt":"上市"},"6509":{"name":"聚和","close":41.5,"pct":-1.66,"value":14829535.0,"mkt":"上櫃"},"1216":{"name":"統一","close":77.2,"pct":1.05,"value":1412909752.0,"mkt":"上市"},"1227":{"name":"佳格","close":23.6,"pct":4.42,"value":19404822.0,"mkt":"上市"},"1201":{"name":"味全","close":10.5,"pct":0.48,"value":4578800.0,"mkt":"上市"},"1210":{"name":"大成","close":52.4,"pct":0.96,"value":65356771.0,"mkt":"上市"},"1232":{"name":"大統益","close":176.5,"pct":-1.12,"value":140643512.0,"mkt":"上市"},"1256":{"name":"鮮活果汁-KY","close":165.0,"pct":-0.3,"value":3373924.0,"mkt":"上市"},"1215":{"name":"卜蜂","close":105.0,"pct":0.96,"value":112425448.0,"mkt":"上市"},"1795":{"name":"美時","close":176.5,"pct":5.06,"value":519409306.0,"mkt":"上市"},"4743":{"name":"合一","close":46.35,"pct":2.09,"value":170403607.0,"mkt":"上櫃"},"6446":{"name":"藥華藥","close":1225.0,"pct":-2.78,"value":1985227900.0,"mkt":"上市"},"6472":{"name":"保瑞","close":333.0,"pct":-1.77,"value":446249861.0,"mkt":"上市"},"4162":{"name":"智擎","close":54.7,"pct":-1.26,"value":24531276.0,"mkt":"上櫃"},"1762":{"name":"中化生","close":26.85,"pct":-0.56,"value":1005568.0,"mkt":"上市"},"4119":{"name":"旭富","close":44.5,"pct":-0.56,"value":2984573.0,"mkt":"上市"},"1789":{"name":"神隆","close":17.75,"pct":0.57,"value":8172018.0,"mkt":"上市"},"4105":{"name":"東洋","close":88.7,"pct":-0.45,"value":95386344.0,"mkt":"上櫃"},"4126":{"name":"太醫","close":72.0,"pct":0.28,"value":6712765.0,"mkt":"上櫃"},"4737":{"name":"華廣","close":59.5,"pct":2.06,"value":5559923.0,"mkt":"上市"},"4137":{"name":"麗豐-KY","close":71.8,"pct":-0.97,"value":8690819.0,"mkt":"上市"},"4164":{"name":"承業醫","close":23.35,"pct":2.86,"value":6236061.0,"mkt":"上市"},"8436":{"name":"大江","close":92.8,"pct":1.42,"value":29780715.0,"mkt":"上櫃"},"2542":{"name":"興富發","close":38.45,"pct":2.26,"value":1307492262.0,"mkt":"上市"},"5522":{"name":"遠雄","close":64.4,"pct":4.55,"value":141772413.0,"mkt":"上市"},"2548":{"name":"華固","close":106.5,"pct":5.45,"value":1462323962.0,"mkt":"上市"},"2534":{"name":"宏盛","close":14.85,"pct":5.32,"value":6803552.0,"mkt":"上市"},"2520":{"name":"冠德","close":30.45,"pct":2.35,"value":139808416.0,"mkt":"上市"},"2536":{"name":"宏普","close":17.2,"pct":-3.1,"value":14009396.0,"mkt":"上市"},"2597":{"name":"潤弘","close":189.0,"pct":-1.82,"value":191352293.0,"mkt":"上市"},"5519":{"name":"隆大","close":18.2,"pct":2.82,"value":11803236.0,"mkt":"上市"},"9931":{"name":"欣高","close":35.1,"pct":0.29,"value":1188813.0,"mkt":"上市"},"9918":{"name":"欣天然","close":40.95,"pct":1.61,"value":702288.0,"mkt":"上市"},"8926":{"name":"台汽電","close":54.7,"pct":-0.36,"value":1031175731.0,"mkt":"上市"},"2881":{"name":"富邦金","close":128.5,"pct":-1.53,"value":4828874441.0,"mkt":"上市"},"2882":{"name":"國泰金","close":94.2,"pct":-0.32,"value":3975508677.0,"mkt":"上市"},"2891":{"name":"中信金","close":52.8,"pct":-3.3,"value":18721467647.0,"mkt":"上市"},"2886":{"name":"兆豐金","close":44.75,"pct":-3.14,"value":6180276236.0,"mkt":"上市"},"2884":{"name":"玉山金","close":38.0,"pct":0.13,"value":2567397913.0,"mkt":"上市"},"2892":{"name":"第一金","close":34.3,"pct":0.15,"value":1362565274.0,"mkt":"上市"},"2880":{"name":"華南金","close":37.0,"pct":-3.39,"value":6516873484.0,"mkt":"上市"},"5880":{"name":"合庫金","close":24.9,"pct":1.84,"value":449611946.0,"mkt":"上市"},"2885":{"name":"元大金","close":58.4,"pct":1.92,"value":2125471967.0,"mkt":"上市"},"2883":{"name":"凱基金","close":28.05,"pct":2.94,"value":2090334065.0,"mkt":"上市"},"2890":{"name":"永豐金","close":34.5,"pct":-3.63,"value":2652246749.0,"mkt":"上市"},"5876":{"name":"上海商銀","close":50.3,"pct":0.9,"value":529485029.0,"mkt":"上市"},"2801":{"name":"彰銀","close":23.7,"pct":-0.42,"value":740272323.0,"mkt":"上市"},"2834":{"name":"臺企銀","close":15.65,"pct":0.64,"value":302591441.0,"mkt":"上市"},"6005":{"name":"群益證","close":23.65,"pct":0.0,"value":100626890.0,"mkt":"上市"},"2855":{"name":"統一證","close":48.35,"pct":-0.21,"value":203750589.0,"mkt":"上市"},"6024":{"name":"群益期","close":55.4,"pct":0.0,"value":7450048.0,"mkt":"上市"},"6023":{"name":"元大期","close":84.2,"pct":0.36,"value":35258986.0,"mkt":"上櫃"},"6015":{"name":"宏遠證","close":13.65,"pct":-0.36,"value":11295210.0,"mkt":"上櫃"},"2832":{"name":"台產","close":49.25,"pct":0.72,"value":5368615.0,"mkt":"上市"},"2850":{"name":"新產","close":142.0,"pct":1.79,"value":260570387.0,"mkt":"上市"},"2852":{"name":"第一保","close":27.45,"pct":0.37,"value":7841546.0,"mkt":"上市"},"2816":{"name":"旺旺保","close":36.55,"pct":1.25,"value":5777955.0,"mkt":"上市"},"5871":{"name":"中租-KY","close":94.4,"pct":0.0,"value":954952639.0,"mkt":"上市"},"9941":{"name":"裕融","close":67.8,"pct":0.44,"value":62876617.0,"mkt":"上市"},"6592":{"name":"和潤企業","close":51.3,"pct":-0.97,"value":31853367.0,"mkt":"上市"},"6958":{"name":"日盛台駿","close":13.9,"pct":-1.77,"value":549067.0,"mkt":"上市"},"2603":{"name":"長榮","close":251.5,"pct":-0.2,"value":2946339393.0,"mkt":"上市"},"2609":{"name":"陽明","close":58.7,"pct":0.0,"value":783101844.0,"mkt":"上市"},"2615":{"name":"萬海","close":98.5,"pct":-0.91,"value":2915689764.0,"mkt":"上市"},"2606":{"name":"裕民","close":65.4,"pct":-0.46,"value":163445023.0,"mkt":"上市"},"2637":{"name":"慧洋-KY","close":88.3,"pct":-0.79,"value":154054636.0,"mkt":"上市"},"2612":{"name":"中航","close":52.1,"pct":0.39,"value":6570150.0,"mkt":"上市"},"2605":{"name":"新興","close":29.8,"pct":-1.49,"value":141780201.0,"mkt":"上市"},"5608":{"name":"四維航","close":13.9,"pct":1.09,"value":13073776.0,"mkt":"上市"},"2618":{"name":"長榮航","close":45.05,"pct":-1.21,"value":2547769777.0,"mkt":"上市"},"2610":{"name":"華航","close":21.3,"pct":-1.62,"value":594002376.0,"mkt":"上市"},"6757":{"name":"台灣虎航","close":53.3,"pct":-1.3,"value":31477022.0,"mkt":"上市"},"2646":{"name":"星宇航空","close":17.5,"pct":-1.69,"value":56559082.0,"mkt":"上市"},"2731":{"name":"雄獅","close":132.5,"pct":3.92,"value":51812476.0,"mkt":"上市"},"5706":{"name":"鳳凰","close":39.5,"pct":1.67,"value":6069032.0,"mkt":"上市"},"2727":{"name":"王品","close":224.5,"pct":1.58,"value":58030909.0,"mkt":"上市"},"2753":{"name":"八方雲集","close":173.5,"pct":1.17,"value":16862748.0,"mkt":"上市"},"2729":{"name":"瓦城","close":115.0,"pct":-5.35,"value":7942391.0,"mkt":"上櫃"},"2707":{"name":"晶華","close":162.5,"pct":-0.31,"value":29252946.0,"mkt":"上市"},"2723":{"name":"美食-KY","close":60.4,"pct":-0.49,"value":10687578.0,"mkt":"上市"},"2912":{"name":"統一超","close":201.0,"pct":0.0,"value":805353591.0,"mkt":"上市"},"5903":{"name":"全家","close":187.0,"pct":0.27,"value":2299622.0,"mkt":"上櫃"},"8454":{"name":"富邦媒","close":225.0,"pct":2.97,"value":266384108.0,"mkt":"上市"},"2903":{"name":"遠百","close":19.3,"pct":2.39,"value":145527020.0,"mkt":"上市"},"2412":{"name":"中華電","close":172.5,"pct":0.88,"value":2775408802.0,"mkt":"上市"},"3045":{"name":"台灣大","close":128.5,"pct":1.18,"value":2409192673.0,"mkt":"上市"},"4904":{"name":"遠傳","close":103.5,"pct":0.49,"value":1165732781.0,"mkt":"上市"},"3293":{"name":"鈊象","close":817.0,"pct":-0.24,"value":2751394030.0,"mkt":"上櫃"},"3546":{"name":"宇峻","close":68.6,"pct":0.73,"value":6955712.0,"mkt":"上櫃"},"3083":{"name":"網龍","close":19.25,"pct":1.58,"value":722522.0,"mkt":"上櫃"},"6111":{"name":"光聚晶電","close":29.95,"pct":0.5,"value":2546384.0,"mkt":"上櫃"},"5478":{"name":"智冠","close":94.0,"pct":-0.11,"value":7971737.0,"mkt":"上櫃"},"4946":{"name":"辣椒","close":76.6,"pct":-0.13,"value":1172406.0,"mkt":"上櫃"},"2453":{"name":"凌群","close":63.8,"pct":-2.45,"value":241330734.0,"mkt":"上市"},"6214":{"name":"精誠","close":192.0,"pct":0.52,"value":186760507.0,"mkt":"上市"},"3029":{"name":"零壹","close":161.5,"pct":1.25,"value":3142476420.0,"mkt":"上市"},"3130":{"name":"一零四","close":216.0,"pct":0.7,"value":13010871.0,"mkt":"上市"},"8044":{"name":"網家","close":21.1,"pct":9.33,"value":11092239.0,"mkt":"上櫃"},"6752":{"name":"叡揚","close":122.0,"pct":-5.79,"value":235874372.0,"mkt":"上櫃"},"2347":{"name":"聯強","close":73.9,"pct":-1.34,"value":915364088.0,"mkt":"上市"},"3702":{"name":"大聯大","close":85.2,"pct":0.59,"value":3439526101.0,"mkt":"上市"},"3036":{"name":"文曄","close":194.0,"pct":4.3,"value":6733086438.0,"mkt":"上市"},"8112":{"name":"至上","close":77.2,"pct":0.78,"value":248775998.0,"mkt":"上市"},"2397":{"name":"友通","close":65.2,"pct":0.93,"value":109678487.0,"mkt":"上市"},"2634":{"name":"漢翔","close":52.7,"pct":1.35,"value":421026414.0,"mkt":"上市"},"6753":{"name":"龍德造船","close":117.0,"pct":1.3,"value":178982347.0,"mkt":"上市"},"2208":{"name":"台船","close":16.75,"pct":6.01,"value":105309338.0,"mkt":"上市"},"4541":{"name":"晟田","close":53.9,"pct":1.7,"value":141661435.0,"mkt":"上櫃"},"3004":{"name":"豐達科","close":113.0,"pct":-0.44,"value":20717443.0,"mkt":"上市"},"6803":{"name":"崑鼎","close":246.5,"pct":0.61,"value":15114373.0,"mkt":"上櫃"},"8341":{"name":"日友","close":71.4,"pct":1.71,"value":11684256.0,"mkt":"上市"},"8473":{"name":"山林水","close":33.45,"pct":-1.62,"value":14141896.0,"mkt":"上市"},"8927":{"name":"北基","close":11.4,"pct":0.0,"value":1008690.0,"mkt":"上櫃"}}};
+
+var state = {cat:"全部", sort:"wpct", q:"", sel:null, msort:"pct", hl:null, data:BAKED, live:false};
+var CATS = ["全部","半導體","電子零組件","電腦通訊","傳產","金融","服務與運輸"];
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pct(v){if(Math.abs(v)<0.005)v=0;return (v>0?"+":"")+v.toFixed(2)+"%";}
+function cls(v){return v>0?"up":(v<0?"down":"flat");}
+function yi(v){return v>=1e8 ? (v/1e8).toFixed(v>=1e10?0:1)+" 億" : Math.round(v/1e4).toLocaleString()+" 萬";}
+
+function compute(data){
+  var total=0, groups=[];
+  GROUPS.forEach(function(g){
+    var members=[];
+    g[2].forEach(function(code){
+      var s=data.stocks[code]; if(!s) return;
+      members.push({code:code,name:s.name,close:s.close,pct:s.pct,value:s.value,mkt:s.mkt});
+    });
+    if(!members.length) return;
+    var val=members.reduce(function(a,m){return a+m.value;},0);
+    total+=val;
+    var wpct=members.reduce(function(a,m){return a+m.pct*m.value;},0)/val;
+    var apct=members.reduce(function(a,m){return a+m.pct;},0)/members.length;
+    var up=members.filter(function(m){return m.pct>0;}).length;
+    var down=members.filter(function(m){return m.pct<0;}).length;
+    var leader=members.slice().sort(function(a,b){return b.pct-a.pct;})[0];
+    groups.push({cat:g[0],name:g[1],members:members,value:val,wpct:wpct,apct:apct,
+      up:up,down:down,n:members.length,breadth:up/members.length,leader:leader});
+  });
+  groups.forEach(function(g){g.share=g.value/total*100;});
+  return {groups:groups,total:total};
+}
+var computed = compute(state.data);
+
+function filtered(){
+  var q=state.q.trim().toLowerCase();
+  var list=computed.groups.filter(function(g){
+    if(state.cat!=="全部" && g.cat!==state.cat) return false;
+    if(!q) return true;
+    if(g.name.toLowerCase().indexOf(q)>=0 || g.cat.indexOf(q)>=0) return true;
+    return g.members.some(function(m){return m.code.indexOf(q)>=0 || m.name.toLowerCase().indexOf(q)>=0;});
+  });
+  var key=state.sort;
+  list.sort(function(a,b){return b[key]-a[key];});
+  return list;
+}
+
+function tileBg(v){
+  var a=Math.min(Math.abs(v)/7,1)*0.34+0.05;
+  return v>0 ? "rgba(200,30,30,"+a+")" : (v<0 ? "rgba(6,118,71,"+a+")" : "var(--panel)");
+}
+
+function renderSummary(){
+  var gs=computed.groups.slice().sort(function(a,b){return b.wpct-a.wpct;});
+  var top=gs[0], bot=gs[gs.length-1];
+  var all=[]; computed.groups.forEach(function(g){all=all.concat(g.members);});
+  var up=all.filter(function(m){return m.pct>0;}).length;
+  var down=all.filter(function(m){return m.pct<0;}).length;
+  document.getElementById("gcount").textContent=computed.groups.length;
+  document.getElementById("headline").textContent=
+    top.name+"領漲、"+bot.name+"領跌，族群分化看這裡";
+  document.getElementById("sdate").textContent=state.data.date.replace(/-/g,"/");
+  document.getElementById("stop").textContent=top.name;
+  document.getElementById("stopsub").innerHTML='<span class="up mono">'+pct(top.wpct)+'</span> · 領漲 '+esc(top.leader.code+" "+top.leader.name);
+  document.getElementById("sbot").textContent=bot.name;
+  document.getElementById("sbotsub").innerHTML='<span class="down mono">'+pct(bot.wpct)+'</span> · 成交 '+yi(bot.value);
+  document.getElementById("sbreadth").innerHTML='<span class="up">'+up+' 漲</span> / <span class="down">'+down+' 跌</span>';
+  document.getElementById("svalue").textContent="成分股共 "+all.length+" 檔 · 成交 "+yi(computed.total);
+  document.getElementById("srcdot").className="dot"+(state.live?" live":"");
+  document.getElementById("srcstatus").textContent=state.live
+    ? "已讀取 data.json · "+state.data.date+" 收盤"
+    : "內建快照 · "+state.data.date+" 收盤（部署後每日自動更新）";
+}
+
+function renderCats(){
+  document.getElementById("cats").innerHTML=CATS.map(function(c){
+    return '<button class="chip" data-cat="'+c+'" aria-pressed="'+(state.cat===c)+'">'+c+"</button>";
+  }).join("");
+}
+
+function renderHeat(list){
+  var byPct=list.slice().sort(function(a,b){return b.wpct-a.wpct;});
+  document.getElementById("heat").innerHTML=byPct.length?byPct.map(function(g){
+    return '<button class="tile'+(state.sel===g.name?" sel":"")+'" data-g="'+esc(g.name)+'" style="background:'+tileBg(g.wpct)+'">'
+      +'<span class="tn">'+esc(g.name)+'</span>'
+      +'<span class="tp mono '+cls(g.wpct)+'">'+pct(g.wpct)+'</span>'
+      +'<span class="tm">'+yi(g.value)+' · 漲 '+g.up+"/"+g.n+'</span></button>';
+  }).join(""):'<div class="empty">找不到符合的族群，換個關鍵字試試。</div>';
+}
+
+function renderRows(list){
+  var sortName={wpct:"依加權漲跌",value:"依成交值（資金）",breadth:"依齊漲度"}[state.sort];
+  document.getElementById("ranktitle").textContent="細產業排行";
+  document.getElementById("rankmeta").textContent=sortName+" · "+list.length+" 個族群";
+  document.getElementById("rows").innerHTML=list.length?list.map(function(g,i){
+    return '<button class="row'+(state.sel===g.name?" sel":"")+'" data-g="'+esc(g.name)+'">'
+      +'<span class="rank mono">'+(i+1)+'</span>'
+      +'<span><span class="rname">'+esc(g.name)+'</span> <span class="rmeta">'+esc(g.cat)+'</span>'
+      +'<span class="rmeta" style="display:block">成交 '+yi(g.value)+'（占比 '+g.share.toFixed(1)+'%）· 漲 '+g.up+"／跌 "+g.down+"／共 "+g.n
+      +' 檔 · 領漲 '+esc(g.leader.code+" "+g.leader.name)+' <span class="'+cls(g.leader.pct)+'">'+pct(g.leader.pct)+'</span></span></span>'
+      +'<span class="rpct mono '+cls(g.wpct)+'">'+pct(g.wpct)+'<small>等權 '+pct(g.apct)+'</small></span></button>';
+  }).join(""):'<div class="empty">沒有符合條件的族群。</div>';
+}
+
+function renderDetail(){
+  var g=computed.groups.filter(function(x){return x.name===state.sel;})[0] || computed.groups[0];
+  if(!g) return;
+  state.sel=g.name;
+  document.getElementById("dname").textContent=g.name;
+  document.getElementById("dcat").textContent=g.cat+" · "+g.n+" 檔";
+  document.getElementById("dstats").innerHTML=
+    '<div><div class="k">加權漲跌</div><div class="v mono '+cls(g.wpct)+'">'+pct(g.wpct)+'</div></div>'
+    +'<div><div class="k">等權平均</div><div class="v mono '+cls(g.apct)+'">'+pct(g.apct)+'</div></div>'
+    +'<div><div class="k">成交值／占比</div><div class="v mono">'+yi(g.value)+'</div><div class="sub">'+g.share.toFixed(1)+'%</div></div>'
+    +'<div><div class="k">漲／跌家數</div><div class="v mono"><span class="up">'+g.up+'</span>／<span class="down">'+g.down+'</span></div></div>';
+  var ms=g.members.slice().sort(function(a,b){return b[state.msort]-a[state.msort];});
+  document.getElementById("members").innerHTML=ms.map(function(m){
+    var w=Math.min(Math.abs(m.pct)/10,1)*50;
+    var bar=m.pct>=0
+      ? '<i style="width:'+w+'%;background:var(--up)"></i>'
+      : '<i style="width:'+w+'%;left:'+(50-w)+'%;background:var(--down)"></i>';
+    return '<div class="mrow'+(state.hl===m.code?" hl":"")+'">'
+      +'<div><span class="mname">'+esc(m.name)+'</span><span class="mcode mono">'+m.code+" · "+esc(m.mkt)+'</span>'
+      +'<div class="bar">'+bar+'</div></div>'
+      +'<div class="mclose mono">'+m.close.toLocaleString()+'</div>'
+      +'<div class="mpct mono '+cls(m.pct)+'">'+pct(m.pct)+'</div>'
+      +'<div class="mval">成交 '+yi(m.value)+'</div></div>';
+  }).join("");
+}
+
+function render(){
+  var list=filtered();
+  if(list.length && !list.some(function(g){return g.name===state.sel;})) state.sel=list[0].name;
+  renderSummary(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
+}
+
+function select(name,scroll){
+  state.sel=name; render();
+  if(scroll && window.innerWidth<900){
+    document.getElementById("detail").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-g],[data-cat],[data-sort],[data-msort]");
+  if(!t) return;
+  if(t.dataset.g) select(t.dataset.g,true);
+  else if(t.dataset.cat){state.cat=t.dataset.cat; render();}
+  else if(t.dataset.sort){
+    state.sort=t.dataset.sort;
+    document.querySelectorAll("[data-sort]").forEach(function(b){b.setAttribute("aria-pressed",b===t);});
+    render();
+  }else if(t.dataset.msort){
+    state.msort=t.dataset.msort;
+    document.querySelectorAll("[data-msort]").forEach(function(b){b.setAttribute("aria-pressed",b===t);});
+    renderDetail();
+  }
+});
+
+document.getElementById("q").addEventListener("input",function(e){
+  state.q=e.target.value;
+  var q=state.q.trim().toLowerCase(); state.hl=null;
+  if(q){
+    for(var i=0;i<computed.groups.length;i++){
+      var g=computed.groups[i];
+      var m=g.members.filter(function(x){return x.code===q || x.name.toLowerCase()===q;})[0];
+      if(m){state.sel=g.name; state.hl=m.code; state.cat="全部"; break;}
+    }
+  }
+  render();
+});
+
+var toastTimer;
+function toast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.classList.remove("on");},2600);
+}
+
+function tryFetchData(manual){
+  return fetch("data.json?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){
+      if(!d || !d.stocks || !d.date) throw new Error("format");
+      state.data=d; state.live=true; computed=compute(d); render();
+      if(manual) toast("已更新到 "+d.date+" 收盤資料");
+    })
+    .catch(function(){
+      if(manual) toast("讀不到 data.json，先用內建快照 "+state.data.date);
+    });
+}
+
+document.getElementById("refresh").addEventListener("click",function(){tryFetchData(true);});
+
+document.getElementById("dl").addEventListener("click",function(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+  a.download="index.html"; a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  toast("已下載 index.html，放到 repo 根目錄即可");
+});
+
+document.getElementById("copyyaml").addEventListener("click",function(){
+  var ta=document.getElementById("yaml");
+  function done(){toast("workflow 已複製，存成 .github/workflows/update.yml");}
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();document.execCommand("copy");done();});
+  }else{ ta.select(); document.execCommand("copy"); done(); }
+});
+
+render();
+tryFetchData(false);
+</script>
+</body>
+</html>
