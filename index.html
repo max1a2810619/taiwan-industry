@@ -76,6 +76,38 @@ button{min-height:40px;cursor:pointer}
 .nearbtn{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:0 12px;
   font-size:13px;font-weight:700;min-height:34px;margin:0 4px 4px 0}
 .signal .disc{padding:10px 16px 14px;margin:0;font-size:12.5px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line)}
+/* candidate stocks */
+.pickhead{padding:4px 16px 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pickhead h3{margin:0;font-size:17px;font-weight:900}
+.pickhead span{font-size:12.5px;color:var(--muted);font-weight:700}
+.picknote{margin:10px 16px 12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  font-size:13px;line-height:1.75;background:var(--panel2)}
+.picknote p{margin:0}.picknote p+p{margin-top:6px}
+.picknote .ok{color:var(--down);font-weight:900}
+.picknote .no{color:var(--accent);font-weight:900}
+.pick{display:grid;grid-template-columns:38px 1.25fr .95fr .95fr;gap:6px 12px;align-items:start;width:100%;
+  border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:13px 16px}
+.pick.sel{background:var(--sel)}
+.pick .pname{font-size:17px;font-weight:900;line-height:1.35}
+.pick .pcode{font-size:13px;color:var(--muted);font-weight:700;margin-left:6px}
+.pick .pgroup{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.55}
+.pick .pnum{text-align:right}
+.pick .pnum .big{font-size:19px;font-weight:900;line-height:1.25}
+.pick .pnum small{display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.55}
+.pick .preason{grid-column:2/-1;font-size:13px;line-height:1.75;color:var(--muted)}
+.pick .preason b{color:var(--ink)}
+.pick .prule{grid-column:2/-1;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.pick .prule b{color:var(--accent)}
+.pickrules{margin:0 16px 14px;border:1px solid var(--accent);border-radius:10px;padding:10px 12px;
+  font-size:13.5px;line-height:1.8;background:var(--sel)}
+.pickrules b{font-weight:900}
+.grouplabel{padding:12px 16px 2px;font-size:13px;font-weight:900;color:var(--muted);border-top:1px solid var(--line)}
+@media (max-width:640px){
+  .pick{grid-template-columns:32px 1fr auto;padding:12px}
+  .pick .pshares{grid-column:2/3;text-align:left}
+  .pick .preason,.pick .prule{grid-column:2/-1}
+  .picknote,.pickrules{margin-left:12px;margin-right:12px}
+}
 .sigbox{border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin:10px 0 2px;
   font-size:13px;line-height:1.75;background:var(--sel)}
 .sigbox b{font-weight:900}
@@ -251,7 +283,7 @@ footer a{color:var(--accent);font-weight:700}
   <section class="sum" aria-label="市場摘要">
     <div class="lead">
       <h1 id="headline">細產業強弱</h1>
-      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股與技術分析（K線、均線、MACD、RSI、KD、多空評分）；先選 <b>近1日／近3日／近5日</b>，再選 <b>強弱／資金／齊漲度／技術分</b>，每個指標都有 1/3/5 日排行（例：近3日・資金排行）。下方先看<b>「策略訊號」</b>：回測驗證的用法是<b>剔除資金流出族群＋突破前高加權排序</b>，進出場停損停利規則也寫在那裡，照著做就好。</p>
+      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股與技術分析（K線、均線、MACD、RSI、KD、多空評分）；先選 <b>近1日／近3日／近5日</b>，再選 <b>強弱／資金／齊漲度／技術分</b>，每個指標都有 1/3/5 日排行（例：近3日・資金排行）。下方先看<b>「策略訊號：候選股票前 5 檔」</b>：直接列股票（代號、股名、收盤、零股股數、入選理由），背後邏輯是回測驗證的<b>剔除資金流出族群＋突破前高加權排序</b>，進出場停損停利規則也寫在那裡。</p>
       <span class="pill"><span class="dot" id="srcdot"></span><span id="srcstatus">載入中…</span></span>
     </div>
     <div><div class="k">資料日（收盤）</div><div class="v mono" id="sdate">–</div><div class="sub">盤後日線，非即時</div></div>
@@ -262,11 +294,16 @@ footer a{color:var(--accent);font-weight:700}
 
   <section class="signal" id="signalPanel" aria-label="策略訊號：剔除資金流出加突破前高加權">
     <header>
-      <h2>策略訊號：剔除資金流出 ＋ 突破前高加權</h2>
+      <h2>策略訊號：候選股票前 5 檔</h2>
       <span class="sigcount" id="sigcount">計算中…</span>
       <button class="sigtoggle" id="sigtoggle" data-sigtoggle="1" aria-pressed="false">只看突破加分族群</button>
     </header>
     <p class="def">回測推薦組合（年化 <b>64.0%</b>、最大回撤 <b>-27.5%</b>）的細產業用法只有兩條：<b>① 剔除資金明顯流出的族群</b>（近5日量能 &lt; 20日均量 0.8 倍，<b>且</b>近5日成交值占比 &lt; 前5日的 0.9 倍，兩個同時成立才算流出）——候選股落在這種族群直接不買；<b>② 突破前高加權排序</b>（族群指數突破<b>近120日高點 +2% 以上加 2 分</b>、突破<b>前60日高點加 1 分</b>），候選股依「近20日漲幅＋突破加分」排序取前 5 檔。注意回測裡「只買資金流入族群」反而變差（年化 37.6%，等於追族群高潮），所以訊號是<b>避開流出、突破加分</b>，不是追流入。</p>
+    <div class="pickhead"><h3>本期候選股票（前 5 檔）</h3><span id="pickdate">計算中…</span></div>
+    <div class="picknote" id="picknote"></div>
+    <div id="picklist"></div>
+    <p class="pickrules"><b>怎麼買賣（5 檔都一樣）：</b>進場＝每月 <b>11 日</b>掃描、<b>隔日開盤</b>買進；部位＝本金 5 萬、單檔 20%（<b>每檔 1 萬元零股</b>，股數已算在每檔右邊）；出場＝抱滿 <b>15 個交易日</b>賣出；<b>停損不設、停利不設</b>（回測加了都變差，原因見下方第 5、6 步）。點任一檔可跳到它的族群明細。</p>
+    <div class="grouplabel">族群訊號明細（突破加分族群）</div>
     <div id="signallist"></div>
     <div class="nearline" id="signalout"></div>
     <p class="disc">族群訊號是選股濾網，不是買賣建議：個股仍須先符合下方選股條件，族群加分只影響排序、資金流出只負責剔除。突破近120日高以目前 120 個交易日歷史計算（前119日最高價）。</p>
@@ -972,7 +1009,67 @@ function breakBadge(g){
   if(s.outflow)out+='<span class="badge out">資金流出 · 剔除</span>';
   return out;
 }
+/* 候選股票前5檔（示意）：剔除資金流出族群，每族群取成交值最大且當日上漲的代表股，
+   先取突破加分族群、再以族群近20日動能補滿5檔。基本面條件本頁無資料，未驗證，見 picknote。 */
+function renderPicks(){
+  var cands=computed.groups.filter(function(g){
+      return g.signal&&!g.signal.outflow&&g.ret20!==null&&g.members.length;})
+    .map(function(g){
+      var up=g.members.filter(function(m){return m.pct>0&&m.close>0;})
+        .sort(function(a,b){return b.value-a.value;});
+      var rep=up[0]||g.members.slice().sort(function(a,b){return b.value-a.value;})[0];
+      return {g:g,rep:rep,score:g.ret20+g.signal.bonus};
+    })
+    .filter(function(x){return x.rep&&x.rep.close>0;})
+    .sort(function(a,b){
+      return (b.g.signal.bonus-a.g.signal.bonus)||(b.score-a.score)||(b.rep.value-a.rep.value);})
+    .slice(0,5);
+  document.getElementById("pickdate").textContent=
+    "依 "+state.data.date+" 收盤快照 · 示意清單，正式訊號每月11日掃描為準";
+  document.getElementById("picknote").innerHTML=
+    '<p><span class="ok">已驗證（本頁資料可算）</span>：族群資金未流出、突破前高加分、族群近20日動能排序；'
+    +'每檔是其族群內<b>成交值最大且當日上漲</b>的代表股，收盤價／漲幅／成交值為 '+esc(state.data.date)+' 收盤。</p>'
+    +'<p><span class="no">未驗證（本頁沒有這些資料）</span>：營業利益率轉強、近2月營收 MoM 各成長 &gt;10%、'
+    +'最新月營收 YoY &gt;10%，以及正式排序用的<b>個股</b>近20日漲幅（本頁只有族群近20日漲幅，清單以族群動能代理）。'
+    +'這三條基本面條件需在<b>每月11日掃描</b>時逐檔確認，沒確認前不要把這5檔當正式買進名單。</p>'
+    +'<p>所以這是依 <b>'+esc(state.data.date)+'</b> 快照的<b>示意清單</b>：先剔除資金流出族群，'
+    +'優先取突破加分族群的代表股，不足5檔再以族群近20日動能補滿（每族群只取1檔，避免5檔全擠同一族群）。'
+    +'正式訊號每月11日掃描、隔日開盤進場為準，非投資建議。</p>';
+  document.getElementById("picklist").innerHTML=cands.length?cands.map(function(x,i){
+    var g=x.g,m=x.rep,s=g.signal;
+    var shares=Math.floor(10000/m.close),amt=shares*m.close;
+    var bonusTxt=s.bonus===2
+      ?"突破120日高 <b class=\"up\">"+pct(s.break120Pct)+"</b>，加 <b>2 分</b>"
+      :(s.bonus===1
+        ?"突破60日高 <b class=\"up\">"+pct(s.break60Pct)+"</b>，加 <b>1 分</b>"
+        :"未突破前高（距120日高 "+pct(s.break120Pct)+"），不加分，靠動能補位");
+    var reason="入選理由："+bonusTxt
+      +"；資金未流出（量能 "+(s.volRatio==null?"–":s.volRatio.toFixed(2))+" 倍、成交值占比 "
+      +(s.shareRatio==null?"–":s.shareRatio.toFixed(2))+" 倍，未同時跌破 0.8／0.9 警戒線）"
+      +"；動能排序分 <b>"+x.score.toFixed(2)+"</b>（族群近20日 "+pct(g.ret20)+"＋加分 "+s.bonus+"）"
+      +"；族群內成交值最大且當日上漲的代表股。";
+    return '<button class="pick'+(state.sel===g.name?" sel":"")+'" data-sig="'+esc(g.name)
+      +'" data-pick="'+esc(m.code)+'" aria-label="候選第'+(i+1)+'檔 '+esc(m.code+" "+m.name)+'，點看族群明細">'
+      +'<span class="rank mono">'+(i+1)+"</span>"
+      +'<span><span class="pname">'+esc(m.name)+'</span><span class="pcode mono">'+esc(m.code)
+      +(m.mkt?" · "+esc(m.mkt):"")+"</span>"
+      +'<span class="pgroup" style="display:block">族群：'+esc(g.name)+"（"+esc(g.cat)+"）"
+      +breakBadge(g)+"</span></span>"
+      +'<span class="pnum"><span class="big mono">'+m.close.toLocaleString()+'</span>'
+      +'<small>收盤價 · <b class="'+cls(m.pct)+'">'+pct(m.pct)+"</b></small>"
+      +"<small>成交值 "+yi(m.value)+"</small></span>"
+      +'<span class="pnum pshares"><span class="big mono">'
+      +(shares>0?shares.toLocaleString()+" 股":"買不到1股")+"</span>"
+      +"<small>建議零股（1萬元÷股價）</small>"
+      +"<small>"+(shares>0?"實際投入約 "+Math.round(amt).toLocaleString()+" 元"
+        :"股價超過1萬元，單檔預算買不到，跳過不硬湊")+"</small></span>"
+      +'<span class="preason">'+reason+"</span>"
+      +'<span class="prule">進場：<b>每月11日掃描、隔日開盤</b> · 出場：<b>抱15個交易日</b> · 停損：<b>不設</b> · 停利：<b>不設</b></span>'
+      +"</button>";
+  }).join(""):'<div class="empty">目前資料不足，算不出候選股票清單。</div>';
+}
 function renderSignal(){
+  renderPicks();
   var hits=computed.groups.filter(function(g){return g.signal&&g.signal.bonus>0;})
     .sort(function(a,b){return (b.signal.bonus-a.signal.bonus)||(b.signal.break120Pct-a.signal.break120Pct);});
   var outs=computed.groups.filter(function(g){return g.signal&&g.signal.outflow;})
@@ -1180,6 +1277,7 @@ document.addEventListener("click",function(e){
   }
   else if(t.dataset.sig){
     state.cat="全部"; state.q=""; document.getElementById("q").value="";
+    if(t.dataset.pick)state.hl=t.dataset.pick;
     select(t.dataset.sig,true);
   }
   else if(t.dataset.g) select(t.dataset.g,true);
