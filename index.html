@@ -51,7 +51,9 @@ button{min-height:40px;cursor:pointer}
 .search svg{flex:none;color:var(--muted)}
 .search input{border:0;background:none;outline:none;width:100%;min-height:44px;font-size:15px}
 .seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg button{border:0;background:none;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button{border:0;background:none;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted);min-height:44px}
+.seg button[data-sort="ret1"]{border-left:1px solid var(--line)}
+@media (max-width:640px){.seg{flex:1 1 100%}.seg button{flex:1;padding:0 4px;font-size:13.5px}}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:0 16px;font-size:14px;font-weight:600}
@@ -140,6 +142,16 @@ footer a{color:var(--accent);font-weight:700}
   transform:translateX(-50%) translateY(16px);background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;
   padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%)}
+#toTop{position:fixed;right:16px;z-index:60;width:56px;height:56px;border-radius:50%;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  border:1px solid var(--line);background:var(--accent);color:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:800;line-height:1.1;
+  box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;visibility:hidden;transform:translateY(12px);
+  transition:opacity .25s,transform .25s,visibility .25s}
+@media (prefers-color-scheme:dark){#toTop{color:#1a1206}}
+#toTop.on{opacity:1;visibility:visible;transform:none}
+#toTop:active{transform:scale(.94)}
+@media print{#toTop{display:none}}
 
 /* tech analysis */
 .tech{border-bottom:1px solid var(--line);padding:14px 16px 16px;background:var(--panel)}
@@ -181,7 +193,7 @@ footer a{color:var(--accent);font-weight:700}
   <section class="sum" aria-label="市場摘要">
     <div class="lead">
       <h1 id="headline">細產業強弱</h1>
-      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股與技術分析（K線、均線、MACD、RSI、KD、多空評分）。</p>
+      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股與技術分析（K線、均線、MACD、RSI、KD、多空評分）；上方切換 <b>1日／3日／5日</b> 看近 N 日漲跌排行榜。</p>
       <span class="pill"><span class="dot" id="srcdot"></span><span id="srcstatus">載入中…</span></span>
     </div>
     <div><div class="k">資料日（收盤）</div><div class="v mono" id="sdate">–</div><div class="sub">盤後日線，非即時</div></div>
@@ -196,11 +208,14 @@ footer a{color:var(--accent);font-weight:700}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="搜尋族群或個股：例 記憶體、2330、台積電" aria-label="搜尋族群或個股">
       </label>
-      <div class="seg" role="group" aria-label="排序方式">
+      <div class="seg" role="group" aria-label="排序與1/3/5日排行榜">
         <button data-sort="wpct" aria-pressed="true">強弱</button>
         <button data-sort="value" aria-pressed="false">資金</button>
         <button data-sort="breadth" aria-pressed="false">齊漲度</button>
         <button data-sort="score" aria-pressed="false">技術分</button>
+        <button data-sort="ret1" aria-pressed="false" title="近1日漲跌排行榜">1日</button>
+        <button data-sort="ret3" aria-pressed="false" title="近3日漲跌排行榜">3日</button>
+        <button data-sort="ret5" aria-pressed="false" title="近5日漲跌排行榜">5日</button>
       </div>
       <span class="legend"><b class="up">紅＝漲</b>　<b class="down">綠＝跌</b></span>
     </div>
@@ -209,7 +224,7 @@ footer a{color:var(--accent);font-weight:700}
   </div>
 
   <h2 id="heatitle">族群熱力圖</h2>
-  <p class="hint" id="heathint">顏色深淺＝單日成交值加權漲跌幅；卡片大字是目前排序指標，右上角是名次。按上方「強弱／資金／齊漲度／技術分」會同步重排熱力圖與下方排行。</p>
+  <p class="hint" id="heathint">顏色深淺＝單日成交值加權漲跌幅；卡片大字是目前排序指標，右上角是名次。按上方「強弱／資金／齊漲度／技術分」或「1日／3日／5日」排行榜，會同步重排熱力圖與下方排行。</p>
   <div class="heat" id="heat"></div>
 
   <h2>強弱排行與成分股</h2>
@@ -247,7 +262,7 @@ footer a{color:var(--accent);font-weight:700}
   <p class="hint">先講結論：族群漲跌是單日、不是累計。2026-12-18 工業電腦-系統 +9.22%（擴充成分股前 +9.50%）是真的——研華、凌華、廣積當天都接近漲停，加權後自然接近 +10%。內建快照 1,831 檔已逐檔核對證交所與櫃買中心 2026-12-18 官方收盤（收盤價、漲跌幅、成交值），與官方公開資料一致。</p>
   <div class="grid3">
     <div class="note"><h3>族群漲跌怎麼算</h3>
-      <p><b>加權漲跌＝Σ(個股單日漲跌幅 × 個股成交值) ÷ 族群成交值合計</b>，個股漲跌幅＝漲跌÷(收盤−漲跌)，用交易所官方漲跌欄位。點任一族群，成分股列出每檔<b>權重與貢獻（漲跌幅×權重）</b>，貢獻加總＝族群加權漲跌。另附等權平均與中位數對照。</p></div>
+      <p><b>加權漲跌＝Σ(個股單日漲跌幅 × 個股成交值) ÷ 族群成交值合計</b>，個股漲跌幅＝漲跌÷(收盤−漲跌)，用交易所官方漲跌欄位。點任一族群，成分股列出每檔<b>權重與貢獻（漲跌幅×權重）</b>，貢獻加總＝族群加權漲跌。另附等權平均與中位數對照。<b>1/3/5日排行榜</b>＝族群指數今日收盤÷N個交易日前收盤−1（指數以成交值加權合成，1日數字與官方單日加權漲跌可能差 0.0x 個百分點，排行列同時標單日加權供對照）。</p></div>
     <div class="note"><h3>單檔主導要小心</h3>
       <p>成交值加權的先天限制：族群裡一檔成交值占一半以上時，族群漲跌幾乎等於那一檔（例：衛星與天線的昇達科占約 99%）。這類族群在明細標<b>「單檔主導」</b>與最大權重占比，請同時看等權平均、中位數與齊漲度，不要只看加權數字。</p></div>
     <div class="note"><h3>技術分為何不再一堆 +100</h3>
@@ -447,6 +462,7 @@ jobs:
     本頁僅供研究參考，不構成投資建議。
   </footer>
 </div>
+<button id="toTop" type="button" aria-label="回到頁首" title="回到頁首"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg><span>頁首</span></button>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -483,10 +499,13 @@ function compute(data){
       :(sortedPct[sortedPct.length/2-1]+sortedPct[sortedPct.length/2])/2;
     var maxW=members.slice().sort(function(a,b){return b.value-a.value;})[0];
     var gh=state.ghist&&state.ghist.g?state.ghist.g[g[1]]:null;
+    var cc=gh&&gh.c?gh.c:null;
+    var retN=function(n){return cc&&cc.length>n&&cc[cc.length-1-n]>0
+      ?(cc[cc.length-1]/cc[cc.length-1-n]-1)*100:null;};
     groups.push({cat:g[0],name:g[1],members:members,value:val,wpct:wpct,apct:apct,
       up:up,down:down,n:members.length,breadth:up/members.length,leader:leader,
       median:median,maxW:maxW,maxShare:val?maxW.value/val*100:0,
-      score:gh?analyze(gh).score:0});
+      score:gh?analyze(gh).score:0,ret1:retN(1),ret3:retN(3),ret5:retN(5)});
   });
   groups.forEach(function(g){g.share=g.value/total*100;});
   return {groups:groups,total:total};
@@ -502,7 +521,7 @@ function filtered(){
     return g.members.some(function(m){return m.code.indexOf(q)>=0 || m.name.toLowerCase().indexOf(q)>=0;});
   });
   var key=state.sort;
-  list.sort(function(a,b){return (b[key]-a[key])||(b.wpct-a.wpct)||(b.value-a.value);});
+  list.sort(function(a,b){var av=a[key]==null?-1e9:a[key],bv=b[key]==null?-1e9:b[key];return (bv-av)||(b.wpct-a.wpct)||(b.value-a.value);});
   return list;
 }
 
@@ -595,7 +614,7 @@ function analyze(gh){
     rsi:rsi,k:kd.k,d:kd.d,score:score,label:label,sigs:sigs,vRatio:vRatio,
     bias20:ma20[i]?((c[i]/ma20[i]-1)*100):null,
     bias60:ma60[i]?((c[i]/ma60[i]-1)*100):null,
-    ret5:n>5?(c[i]/c[i-5]-1)*100:null,ret20:n>20?(c[i]/c[i-20]-1)*100:null};
+    ret1:n>1?(c[i]/c[i-1]-1)*100:null,ret3:n>3?(c[i]/c[i-3]-1)*100:null,ret5:n>5?(c[i]/c[i-5]-1)*100:null,ret20:n>20?(c[i]/c[i-20]-1)*100:null};
   if(typeof techCache!=="undefined"&&techCache)techCache[key]={gh:gh,res:res};
   return res;
 }
@@ -671,7 +690,7 @@ function renderTech(g){
   var maLeg=[["MA5","ma5","#e8590c"],["MA10","ma10","#1971c2"],["MA20","ma20","#7048e8"],["MA60","ma60","#868e96"]]
     .map(function(m){return '<span><b style="color:'+m[2]+'">—</b> '+m[0]+' <span class="mono">'+fmt(lastVal(a[m[1]]),1)+'</span></span>';}).join("");
   var cells=[
-    ["族群指數",fmt(gh.c[i],1),"近5日 "+(a.ret5===null?"–":pct(a.ret5))+" · 近20日 "+(a.ret20===null?"–":pct(a.ret20))],
+    ["族群指數",fmt(gh.c[i],1),"近1日 "+(a.ret1===null?"–":pct(a.ret1))+" · 近3日 "+(a.ret3===null?"–":pct(a.ret3))+" · 近5日 "+(a.ret5===null?"–":pct(a.ret5))+" · 近20日 "+(a.ret20===null?"–":pct(a.ret20))],
     ["乖離率（vs 20MA）",a.bias20===null?"–":pct(a.bias20),"vs 60MA "+(a.bias60===null?"–":pct(a.bias60))],
     ["MACD DIF / DEA",fmt(a.dif[i])+" / "+fmt(a.dea[i]),"柱 "+fmt(a.hist[i])],
     ["RSI(14)",fmt(a.rsi[i],1),a.rsi[i]>=70?"超買區":a.rsi[i]<=30?"超賣區":"中性區"],
@@ -732,34 +751,56 @@ var SORTMETA={
   breadth:{label:"齊漲度",desc:"上漲家數占比由高到低（是否齊漲）",
     big:function(g){return Math.round(g.breadth*100)+"% 齊漲";},cls:function(g){return g.breadth>=0.5?"up":"down";}},
   score:{label:"技術分",desc:"技術多空評分由高到低（順風族群在前）",
-    big:function(g){return (g.score>0?"+":"")+g.score+" 分";},cls:function(g){return cls(g.score);}}
+    big:function(g){return (g.score>0?"+":"")+g.score+" 分";},cls:function(g){return cls(g.score);}},
+  ret1:{label:"近1日排行榜",desc:"族群指數近1個交易日漲跌幅由大到小",
+    big:function(g){return g.ret1==null?"–":pct(g.ret1);},cls:function(g){return cls(g.ret1||0);}},
+  ret3:{label:"近3日排行榜",desc:"族群指數近3個交易日漲跌幅由大到小",
+    big:function(g){return g.ret3==null?"–":pct(g.ret3);},cls:function(g){return cls(g.ret3||0);}},
+  ret5:{label:"近5日排行榜",desc:"族群指數近5個交易日漲跌幅由大到小",
+    big:function(g){return g.ret5==null?"–":pct(g.ret5);},cls:function(g){return cls(g.ret5||0);}}
 };
+function periodRange(n){
+  var d=state.ghist&&state.ghist.dates;
+  if(!d||d.length<=n) return "歷史資料不足";
+  return d[d.length-1-n]+" → "+d[d.length-1];
+}
 function renderHeat(list){
   var meta=SORTMETA[state.sort];
   document.getElementById("heatitle").textContent="族群熱力圖 · 依"+meta.label+"排序";
-  document.getElementById("sortbar").innerHTML="目前排序：<b>"+meta.label+"</b>（"+meta.desc+"）· 熱力圖與下方排行同步重排 · 共 "+list.length+" 個族群";
+  var isP=state.sort.indexOf("ret")===0, pn=isP?+state.sort.slice(3):0;
+  document.getElementById("sortbar").innerHTML="目前排序：<b>"+meta.label+"</b>（"+meta.desc
+    +(isP?" · "+periodRange(pn):"")+"）· 熱力圖與下方排行同步重排 · 共 "+list.length+" 個族群 · 資料日 "+state.data.date;
+  document.getElementById("heathint").textContent=isP
+    ? "顏色深淺＝近"+pn+"日漲跌幅（族群指數 "+periodRange(pn)+"）；卡片大字是近"+pn+"日漲跌，右上角是名次，下方排行同步。點族群看成分股與技術分析。"
+    : "顏色深淺＝單日成交值加權漲跌幅；卡片大字是目前排序指標，右上角是名次。按上方「強弱／資金／齊漲度／技術分」或「1日／3日／5日」排行榜，會同步重排熱力圖與下方排行。";
   document.getElementById("heat").innerHTML=list.length?list.map(function(g,i){
-    return '<button class="tile'+(state.sel===g.name?" sel":"")+'" data-g="'+esc(g.name)+'" style="background:'+tileBg(g.wpct)+'">'
+    return '<button class="tile'+(state.sel===g.name?" sel":"")+'" data-g="'+esc(g.name)+'" style="background:'+tileBg(isP&&g[state.sort]!=null?g[state.sort]:g.wpct)+'">'
       +'<span class="trank mono">#'+(i+1)+'</span>'
       +'<span class="tn">'+esc(g.name)+'</span>'
       +'<span class="tp mono '+meta.cls(g)+'">'+meta.big(g)+'</span>'
-      +'<span class="tm">加權 <b class="'+cls(g.wpct)+'">'+pct(g.wpct)+'</b> · '+yi(g.value)+' · 漲 '+g.up+"/"+g.n+'檔 · 技術分 <b class="'+cls(g.score)+'">'+(g.score>0?"+":"")+g.score+'</b></span></button>';
+      +'<span class="tm">單日加權 <b class="'+cls(g.wpct)+'">'+pct(g.wpct)+'</b> · '+yi(g.value)+' · 漲 '+g.up+"/"+g.n+'檔 · 技術分 <b class="'+cls(g.score)+'">'+(g.score>0?"+":"")+g.score+'</b></span></button>';
   }).join(""):'<div class="empty">找不到符合的族群，換個關鍵字試試。</div>';
 }
 
 function renderRows(list){
-  var sortName={wpct:"依加權漲跌",value:"依成交值（資金）",breadth:"依齊漲度",score:"依技術多空評分"}[state.sort];
-  document.getElementById("ranktitle").textContent="細產業排行";
-  document.getElementById("rankmeta").textContent=sortName+" · "+list.length+" 個族群";
+  var isP=state.sort.indexOf("ret")===0, pn=isP?+state.sort.slice(3):0;
+  var sortName={wpct:"依單日加權漲跌",value:"依成交值（資金）",breadth:"依齊漲度",score:"依技術多空評分",
+    ret1:"依近1日漲跌",ret3:"依近3日漲跌",ret5:"依近5日漲跌"}[state.sort];
+  document.getElementById("ranktitle").textContent=isP?("近"+pn+"日漲跌排行榜"):"細產業排行";
+  document.getElementById("rankmeta").textContent=sortName+(isP?" · "+periodRange(pn):"")
+    +" · "+list.length+" 個族群 · 資料日 "+state.data.date;
   document.getElementById("rows").innerHTML=list.length?list.map(function(g,i){
     return '<button class="row'+(state.sel===g.name?" sel":"")+'" data-g="'+esc(g.name)+'">'
       +'<span class="rank mono">'+(i+1)+'</span>'
       +'<span><span class="rname">'+esc(g.name)+'</span> <span class="rmeta">'+esc(g.cat)+'</span>'
       +'<span class="rmeta" style="display:block">成交 '+yi(g.value)+'（占比 '+g.share.toFixed(1)+'%）· 漲 '+g.up+"／跌 "+g.down+"／共 "+g.n
-      +' 檔 · 技術分 <b class="'+cls(g.score)+'">'+(g.score>0?"+":"")+g.score+'</b> · 領漲 '+esc(g.leader.code+" "+g.leader.name)+' <span class="'+cls(g.leader.pct)+'">'+pct(g.leader.pct)+'</span>'
+      +' 檔 · 技術分 <b class="'+cls(g.score)+'">'+(g.score>0?"+":"")+g.score+'</b> · '+(isP?"今日領漲 ":"領漲 ")+esc(g.leader.code+" "+g.leader.name)+' <span class="'+cls(g.leader.pct)+'">'+pct(g.leader.pct)+'</span>'
       +(g.maxShare>=50?' · <span class="warn">單檔主導 '+esc(g.maxW.name)+' 占 '+g.maxShare.toFixed(0)+'%</span>':'')
       +'</span></span>'
-      +'<span class="rpct mono '+cls(g.wpct)+'">'+pct(g.wpct)+'<small>等權 '+pct(g.apct)+'</small></span></button>';
+      +(isP
+        ? '<span class="rpct mono '+cls(g[state.sort]||0)+'">'+(g[state.sort]==null?"–":pct(g[state.sort]))
+          +'<small>單日加權 '+pct(g.wpct)+'</small></span></button>'
+        : '<span class="rpct mono '+cls(g.wpct)+'">'+pct(g.wpct)+'<small>等權 '+pct(g.apct)+'</small></span></button>');
   }).join(""):'<div class="empty">沒有符合條件的族群。</div>';
 }
 
@@ -770,7 +811,9 @@ function renderDetail(){
   document.getElementById("dname").textContent=g.name;
   document.getElementById("dcat").textContent=g.cat+" · "+g.n+" 檔";
   document.getElementById("dstats").innerHTML=
-    '<div><div class="k">加權漲跌</div><div class="v mono '+cls(g.wpct)+'">'+pct(g.wpct)+'</div></div>'
+    '<div><div class="k">單日加權漲跌</div><div class="v mono '+cls(g.wpct)+'">'+pct(g.wpct)+'</div>'
+    +'<div class="sub">近3日 <span class="'+cls(g.ret3||0)+'">'+(g.ret3==null?"–":pct(g.ret3))+'</span>'
+    +' · 近5日 <span class="'+cls(g.ret5||0)+'">'+(g.ret5==null?"–":pct(g.ret5))+'</span></div></div>'
     +'<div><div class="k">等權平均</div><div class="v mono '+cls(g.apct)+'">'+pct(g.apct)+'</div></div>'
     +'<div><div class="k">成交值／占比</div><div class="v mono">'+yi(g.value)+'</div><div class="sub">'+g.share.toFixed(1)+'%</div></div>'
     +'<div><div class="k">漲／跌家數</div><div class="v mono"><span class="up">'+g.up+'</span>／<span class="down">'+g.down+'</span></div>'
@@ -880,6 +923,15 @@ document.getElementById("copyyaml").addEventListener("click",function(){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();document.execCommand("copy");done();});
   }else{ ta.select(); document.execCommand("copy"); done(); }
+});
+
+var toTopBtn=document.getElementById("toTop");
+function syncToTop(){toTopBtn.classList.toggle("on",window.scrollY>600);}
+window.addEventListener("scroll",syncToTop,{passive:true});
+syncToTop();
+toTopBtn.addEventListener("click",function(){
+  var rm=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:0,behavior:rm?"auto":"smooth"});
 });
 
 render();
