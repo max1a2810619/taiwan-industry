@@ -737,8 +737,8 @@ jobs:
   </section>
 
   <section class="signal" aria-label="今日逆勢大漲個股">
-    <header><h2>一、今日逆勢大漲個股</h2><span class="sigcount" id="contraStockCount">計算中…</span></header>
-    <p class="def">盤爛還能大漲的<b>個股</b>：今日漲幅 <b>≥ +5%</b>、成交值 <b>≥ 5,000 萬元</b>，漲幅 &gt; +10.5% 的異常漲幅不列入，依漲幅排序（同為漲停看族群齊漲度與成交值）取前 12。每檔附<b>領先大盤幅度、近5／20日、20MA乖離、量能、強勢原因與進出防守價</b>；族群只當標籤，用齊漲度分辨是族群行情還是單打獨鬥。點任一檔切到「細產業」分頁看它的族群明細。</p>
+    <header><h2>一、今日逆勢大漲個股前 20</h2><span class="sigcount" id="contraStockCount">計算中…</span></header>
+    <p class="def">盤爛還能大漲的<b>個股</b>：今日漲幅 <b>≥ +5%</b>、成交值 <b>≥ 5,000 萬元</b>，漲幅 &gt; +10.5% 的異常漲幅不列入，依漲幅排序（同為漲停看族群齊漲度與成交值）取前 20。每檔附<b>領先大盤幅度、近5／20日、20MA乖離、量能、強勢原因與進出防守價</b>；族群只當標籤，用齊漲度分辨是族群行情還是單打獨鬥。點任一檔切到「細產業」分頁看它的族群明細。</p>
     <div id="contraStocks"></div>
   </section>
 
@@ -753,7 +753,7 @@ jobs:
     <span class="legend" id="contraWinNote"></span>
   </div>
   <section class="signal" aria-label="跌盤日抗跌強勢個股" style="margin-top:0">
-    <header><h2>跌盤日抗跌／逆勢個股前 12</h2><span class="sigcount" id="contraResCount">計算中…</span></header>
+    <header><h2>跌盤日抗跌／逆勢個股前 20</h2><span class="sigcount" id="contraResCount">計算中…</span></header>
     <div id="contraResilient"></div>
     <p class="disc">抗跌分兩種：<b>逆勢進攻</b>（跌盤日還漲、近20日也領先大盤）通常有題材與資金在推；<b>防禦抗跌</b>（跌盤日少跌、但近20日沒領先）多半是避風港型個股，穩但爆發力低。兩種操作方式不同，每檔都有標。</p>
   </section>
@@ -1490,7 +1490,7 @@ function renderContra(){
       return x.m.pct>=5&&x.m.pct<=10.5&&x.m.value>=5e7;})
     .sort(function(a,b){return (b.m.pct-a.m.pct)||(b.g.breadth-a.g.breadth)
       ||(b.m.value-a.m.value);})
-    .slice(0,12);
+    .slice(0,20);
   document.getElementById("contraStockCount").textContent="前 "+stocks.length
     +" 檔 · 漲 ≥5% 且成交值 ≥5,000萬 · 資料日 "+state.data.date;
   document.getElementById("contraStocks").innerHTML=stocks.length
@@ -1528,7 +1528,7 @@ function renderContra(){
       var da=win===10?a.st.down10:a.st.down20,
           db=win===10?b.st.down10:b.st.down20;
       return db-da;})
-    .slice(0,12);
+    .slice(0,20);
   document.getElementById("contraResCount").textContent="近"+win+"日跌盤日 "
     +ddays.length+" 天 · 前 "+resilient.length+" 檔"
     +(state.sstat?" · 統計截至 "+state.sstat.date:"");
