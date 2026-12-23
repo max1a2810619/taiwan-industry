@@ -753,7 +753,7 @@ jobs:
     <div class="pickhead"><h3>今日示意候選（前 5 檔，不是目前持股）</h3><span id="pickdate">計算中…</span></div>
     <div class="picknote" id="picknote"></div>
     <div id="picklist"></div>
-    <p class="pickrules"><b>怎麼買賣（5 檔都一樣）：</b>進場＝每月 <b>11 日</b>與<b>財報截止日次日</b>掃描、<b>隔日開盤</b>買進；部位＝本金 5 萬、單檔 20%（<b>每檔 1 萬元零股</b>，股數已算在每檔右邊）；出場＝抱滿 <b>15 個交易日全賣</b>；<b>停損不設、停利不設</b>（回測加了都變差，原因見下方第 5、6 步）。點任一檔會切到「細產業」分頁看它的族群明細。</p>
+    <p class="pickrules"><b>怎麼買賣（5 檔都一樣）：</b>進場＝每月 <b>11 日</b>與<b>財報截止日次日</b>掃描、<b>隔日開盤</b>買進；部位＝<b>複利版：每檔＝當時本金 20%</b>，本金隨績效滾動（2020 年 5 萬起照回測滾到 2026 年 12 月推估約 196.5 萬，每檔約 39.3 萬元零股，股數已算在每檔右邊；現在才投入 5 萬的話，第一批每檔 1 萬，之後依淨值調整、不是固定 1 萬）；出場＝抱滿 <b>15 個交易日全賣</b>；<b>停損不設、停利不設</b>（回測加了都變差，原因見下方第 5、6 步）。點任一檔會切到「細產業」分頁看它的族群明細。</p>
     <div class="grouplabel">族群訊號明細（突破加分族群）</div>
     <div id="signallist"></div>
     <div class="nearline" id="signalout"></div>
@@ -776,7 +776,7 @@ jobs:
       <p>候選股查它屬哪個細產業：<b>族群在上方「資金流出警示」清單裡的，直接剔除</b>；剩下的依<b>排序分＝近20日漲幅（小數）＋突破加分</b>排序（突破120日高 +2% 以上<b>加 0.30</b>、突破60日高<b>加 0.15</b>），<b>取前 5 檔</b>。例：近20日漲 12% 又突破120日高，排序分＝0.12＋0.30＝0.42。</p></div>
     <div class="scard"><div class="step">第 3 步 · 進場</div><h3>每月 11 日與財報截止日次日掃描，隔日開盤買</h3>
       <div class="bigline">單檔 20% · 零股 · 最多 5 檔</div>
-      <p>每月 <b>11 日</b>（月營收公布後）與<b>財報截止日次日</b>掃描（遇假日順延），<b>隔日開盤</b>進場，不等拉回、不追盤中。本金 <b>5 萬範例：每檔買 1 萬元</b>，零股股數＝10,000 ÷ 股價無條件捨去（例：股價 250 元買 40 股＝1 萬元；股價 83 元買 120 股＝9,960 元）。候選不足 5 檔就只買有的，剩下的錢放著，不要硬湊。</p></div>
+      <p>每月 <b>11 日</b>（月營收公布後）與<b>財報截止日次日</b>掃描（遇假日順延），<b>隔日開盤</b>進場，不等拉回、不追盤中。<b>複利版部位：每檔＝當時本金 20%</b>，賺了本金變大、每檔金額跟著變大，虧了自動縮小。零股股數＝（當時本金×20%）÷ 股價無條件捨去。例：2020 年 5 萬起照回測複利滾到 2026 年 12 月推估本金約 196.5 萬，每檔約 39.3 萬元；若現在才投入 5 萬，第一批每檔 1 萬元（股價 250 元買 40 股），之後不再固定 1 萬、改依當時淨值 20% 調整。回測用的就是複利口徑，固定每檔 1 萬會讓獲利閒置、拖累總報酬，所以採用複利版。候選不足 5 檔就只買有的，剩下的錢放著，不要硬湊。</p></div>
     <div class="scard"><div class="step">第 4 步 · 出場</div><h3>抱滿 15 個交易日全賣</h3>
       <div class="bigline">時間到就全賣，不提前</div>
       <p>持有滿 <b>15 個交易日全賣</b>，漲也抱、跌也抱，中途不因消息或盤勢提前賣。賣完等下一次掃描（每月 11 日或財報截止日次日）再跑下一輪。</p></div>
@@ -790,8 +790,8 @@ jobs:
   <div class="btstrip">
     <div class="nums">
       <div><div class="k">回測年化報酬（突破加權加大版）</div><div class="v up mono">69.5%</div><div class="sub">最新策略，突破加分 0.30／0.15</div></div>
-      <div><div class="k">最大回撤</div><div class="v down mono">-27.5%</div><div class="sub">5 萬本金最慘帳面約剩 3.6 萬，要抱得住</div></div>
-      <div><div class="k">月均換算（本金 5 萬）</div><div class="v mono">約 2,248 元</div><div class="sub">年化換算的平均值，不是每月固定入帳</div></div>
+      <div><div class="k">最大回撤</div><div class="v down mono">-27.5%</div><div class="sub">以起始 5 萬計最慘帳面約剩 3.6 萬；複利後金額隨淨值放大，要抱得住</div></div>
+      <div><div class="k">月均換算（起始本金 5 萬）</div><div class="v mono">約 2,248 元</div><div class="sub">年化換算的平均值，不是每月固定入帳</div></div>
       <div><div class="k">勝率</div><div class="v mono">50.8%</div><div class="sub">靠少數大漲 cover 多數小賠</div></div>
       <div><div class="k">每年交易次數</div><div class="v mono">51.7 筆</div><div class="sub">每月約 4～5 檔</div></div>
     </div>
@@ -1283,7 +1283,7 @@ function breakBadge(g){
    現價跟著頁面收盤資料更新；4577 不在本頁成分股分類內，補櫃買官方 2026-12-23 收盤並標日期。
    損益%含回測費稅滑價估算（淨值係數 0.99218，由 12-18 逐筆淨損益反推）。 */
 var SIM_BATCH={scan:"2026-12-11",entry:"2026-12-14",exit:"2027-01-06",
-  nextScan:"2027-01-11",nextEntry:"2027-01-12",capital:50000,per:10000,costFactor:0.99218,
+  nextScan:"2027-01-11",nextEntry:"2027-01-12",startCapital:50000,costFactor:0.99218,
   holds:[
     {code:"3285",name:"微端",mkt:"上櫃",entryPx:72.0,fbPx:51.3,fbDate:"2026-12-18"},
     {code:"6425",name:"易發",mkt:"上櫃",entryPx:76.0,fbPx:74.1,fbDate:"2026-12-18"},
@@ -1295,6 +1295,15 @@ var SIM_YEARLY=[["2020",143.9],["2021",112.4],["2022",11.9],["2023",36.4],
   ["2024",158.9],["2025",20.3],["2026（至12/18）",59.6]];
 var SIM_HOLIDAYS={"2026-12-25":1,"2027-01-01":1};
 function simMoney(v){return (v<0?"-":"")+Math.abs(Math.round(v)).toLocaleString();}
+/* 複利版部位：每檔=當時本金20%，本金隨績效滾動（回測口徑）。
+   12月進場前本金無逐月淨值可查，以回測曲線至2026-12-18累積淨值推估（進場12/14，時間接近）；
+   歷史曲線屬69.5%版、持股名單屬進化版，金額僅為尺度推估、非實際帳戶。 */
+function simCompoundCapital(){
+  var eq=SIM_BATCH.startCapital;
+  SIM_YEARLY.forEach(function(y){eq*=1+y[1]/100;});
+  return eq;
+}
+function simPerAmount(){return simCompoundCapital()*0.2;}
 function simTradingElapsed(fromIso,toIso){
   var n=0,d=new Date(fromIso+"T12:00:00"),end=new Date(toIso+"T12:00:00");
   while(d<end){d.setDate(d.getDate()+1);
@@ -1303,6 +1312,7 @@ function simTradingElapsed(fromIso,toIso){
   return n;
 }
 function renderSim(){
+  var capitalBefore=simCompoundCapital(),per=capitalBefore*0.2;
   var rows=SIM_BATCH.holds.map(function(h){
     var s=state.data.stocks?state.data.stocks[h.code]:null;
     var px,pxDate,src;
@@ -1316,14 +1326,14 @@ function renderSim(){
     }
     var gross=(px/h.entryPx-1)*100;
     var net=((px/h.entryPx)*SIM_BATCH.costFactor-1)*100;
-    var shares=Math.floor(SIM_BATCH.per/h.entryPx);
+    var shares=Math.floor(per/h.entryPx);
     return {h:h,px:px,pxDate:pxDate,src:src,gross:gross,net:net,shares:shares,
-      pnl:SIM_BATCH.per*net/100};
+      pnl:per*net/100};
   });
   var asOf=rows.reduce(function(a,r){return r.pxDate>a?r.pxDate:a;},state.data.date);
   var avgNet=rows.reduce(function(a,r){return a+r.net;},0)/rows.length;
   var totalPnl=rows.reduce(function(a,r){return a+r.pnl;},0);
-  var value=SIM_BATCH.capital+totalPnl;
+  var value=capitalBefore+totalPnl;
   var elapsed=Math.min(15,simTradingElapsed(SIM_BATCH.entry,asOf));
   var remain=Math.max(0,15-elapsed);
   var stale=rows.filter(function(r){return r.pxDate<asOf;});
@@ -1335,16 +1345,19 @@ function renderSim(){
     "這 5 檔來自 <b>「齊漲加分進化版」"+SIM_BATCH.scan+" 回測明細的前 5 檔</b>（不是下方今日示意候選），"
     +"<b>不是本頁 69.5%「突破加權加大版」的正式掃描名單</b>：69.5% 版 12/11 正式名單目前沒有逐筆檔可核對，"
     +"不能宣稱兩版名單相同，所以下方持股與損益是<b>進化版明細的模擬</b>，與下方 69.5% 版歷史績效版本不同、不要混看。"
-    +"如果照這份明細在 <b>"+SIM_BATCH.entry+" 開盤</b>每檔買 <b>1 萬元零股</b>（本金 5 萬、單檔 20%），"
+    +"部位採<b>複利版（回測口徑）</b>：每檔＝當時本金 20%，本金隨績效滾動、不固定每檔 1 萬元。"
+    +"以回測曲線推估，2020 年初 5 萬複利滾到 2026 年 12 月進場前本金約 <b>"+simMoney(capitalBefore)+" 元</b>"
+    +"（逐年績效至 12/18 推估、無逐月淨值，金額為推估尺度、不是實際帳戶；歷史曲線屬 69.5% 版、名單屬進化版，版本落差如上）。"
+    +"如果照這份明細在 <b>"+SIM_BATCH.entry+" 開盤</b>每檔買<b>約 "+simMoney(per)+" 元零股</b>（推估本金 20%），"
     +"抱滿 <b>15 個交易日</b>、不設停損停利，預計 <b>"+SIM_BATCH.exit+" 收盤出場</b>"
     +"（已扣 12/25、1/1 休市）。現價跟著頁面收盤資料走，按頁首「更新最新收盤」會同步重算損益；"
     +"損益%含手續費、證交稅與滑價估算。"
     +(stale.length?" <b>注意：目前有 "+stale.length+" 檔現價日期落後，績效是混合日期估算，更新收盤補齊後再看。</b>":"");
   document.getElementById("simsum").innerHTML=
     '<div><div class="k">本批績效（12/14 進場至今'+(stale.length?" · 混合日期":"")+'）</div><div class="v mono '+cls(avgNet)+'">'+pct(avgNet)
-    +'</div><div class="sub">5 萬本金估計損益 <b class="'+cls(totalPnl)+'">'+(totalPnl>=0?"+":"")+simMoney(totalPnl)+' 元</b></div></div>'
-    +'<div><div class="k">模擬淨值（5 萬起）</div><div class="v mono">'+simMoney(value)+' 元</div>'
-    +'<div class="sub">每檔投入 1 萬元等權估算，未計零股股數取整的現金餘額</div></div>'
+    +'</div><div class="sub">複利推估本金估計損益 <b class="'+cls(totalPnl)+'">'+(totalPnl>=0?"+":"")+simMoney(totalPnl)+' 元</b></div></div>'
+    +'<div><div class="k">模擬淨值（複利推估）</div><div class="v mono">'+simMoney(value)+' 元</div>'
+    +'<div class="sub">進場前推估本金 '+simMoney(capitalBefore)+' 元 · 每檔 20% 約 '+simMoney(per)+' 元等權估算，未計零股取整現金餘額</div></div>'
     +'<div><div class="k">預計出場</div><div class="v mono">'+SIM_BATCH.exit.slice(5).replace("-","/")+'</div>'
     +'<div class="sub">抱滿 15 個交易日收盤全賣，目前進場後第 '+elapsed+' 個交易日</div></div>'
     +'<div><div class="k">下一次換股</div><div class="v mono">'+SIM_BATCH.nextScan.slice(5).replace("-","/")+' 掃描</div>'
@@ -1364,20 +1377,21 @@ function renderSim(){
       +'<span class="hnum hnow"><span class="big mono">'+fmtPrice(r.px)+'</span>'
       +'<small>現價 · '+esc(r.pxDate)+' 收盤</small><small>'+esc(r.src)+"</small></span>"
       +'<span class="hnum hpnl"><span class="big mono '+cls(r.net)+'">'+pct(r.net)+'</span>'
-      +'<small>估計損益 <b class="'+cls(r.pnl)+'">'+(r.pnl>=0?"+":"")+simMoney(r.pnl)+' 元</b>（以投入 1 萬計）</small>'
+      +'<small>估計損益 <b class="'+cls(r.pnl)+'">'+(r.pnl>=0?"+":"")+simMoney(r.pnl)+' 元</b>（以投入約 '+simMoney(per)+' 元計）</small>'
       +'<small>未扣費稅漲跌 '+pct(r.gross)+"</small></span></div>";
   }).join("");
   document.getElementById("simnote").innerHTML=
     "<p><b>目前結論：</b>"+(asOf<SIM_BATCH.exit
       ?"如果有照齊漲加分版明細買，現在就是持有這 5 檔，尚未出場；本批目前估計 <b class=\""+cls(avgNet)+"\">"+pct(avgNet)+"</b>，照紀律抱到 "+SIM_BATCH.exit+"，中途不因虧損提前賣（回測加停損變差）。"
       :"這批已抱滿 15 個交易日，模擬上已出場、目前空手，等 "+SIM_BATCH.nextScan+" 掃描、"+SIM_BATCH.nextEntry+" 開盤買下一批；上方損益以最新收盤估算，不是實際出場價。")
-    +"</p><p><b>資料限制：</b>每日收盤更新只會更新現價與損益，<b>不會自己在每月 11 日換股</b>——新名單要掃營益率與月營收基本面，本頁沒有這份資料；"
+    +"</p><p><b>為何用複利版：</b>回測的年化 69.5% 本來就是每檔占當時淨值 20% 算出來的；固定每檔 1 萬元時，本批報酬%相同、但賺到的錢會閒置不用，總報酬被現金拖累，虧損後部位也不會自動縮小。所以採用複利版：每批進場前先看當時淨值，每檔買淨值 20%，金額隨績效滾動。上面約 "+simMoney(per)+" 元是 2020 年 5 萬一路照回測滾到現在的推估尺度，不是你現在帳戶要買的金額；現在才投入 5 萬，第一批每檔 1 萬，之後依淨值調整。</p>"
+    +"<p><b>資料限制：</b>每日收盤更新只會更新現價與損益，<b>不會自己在每月 11 日換股</b>——新名單要掃營益率與月營收基本面，本頁沒有這份資料；"
     +SIM_BATCH.nextScan+" 新掃描完成後，這裡的持股清單要換成新一批才會變，並會標明該批是哪一版策略的名單。"
     +(stale.length?" 目前有 "+stale.length+" 檔現價日期落後（"+stale.map(function(r){return esc(r.h.code)+" "+esc(r.pxDate);}).join("、")
       +"），損益是混合日期估算，按「更新最新收盤」補齊後再看。":"")
     +" 4577 達航科技不在本頁 175 族成分股分類內，現價以櫃買官方收盤補上並逐檔標日期。</p>";
   /* 歷史累積：逐年報酬複利，淨值對數尺度 */
-  var eq=SIM_BATCH.capital,pts=[{label:"2020年初",eq:eq,ret:null}];
+  var eq=SIM_BATCH.startCapital,pts=[{label:"2020年初",eq:eq,ret:null}];
   SIM_YEARLY.forEach(function(y){eq*=1+y[1]/100;pts.push({label:y[0],eq:eq,ret:y[1]});});
   var W=720,H=300,padL=58,padR=18,padT=24,padB=42,pw=W-padL-padR,ph=H-padT-padB;
   var lo=Math.log10(40000),hi=Math.log10(2200000);
@@ -1405,8 +1419,8 @@ function renderSim(){
       return '<div class="perfrow"><span><b>'+esc(p.label)+'</b></span>'
         +'<span class="num mono '+(p.ret===null?"flat":cls(p.ret))+'">'+(p.ret===null?"—":pct(p.ret))+"</span>"
         +'<span class="num mono">'+simMoney(p.eq)+" 元</span>"
-        +'<span class="num mono cumret '+(p.eq>=SIM_BATCH.capital?"up":"down")+'">'
-        +pct((p.eq/SIM_BATCH.capital-1)*100)+"</span></div>";
+        +'<span class="num mono cumret '+(p.eq>=SIM_BATCH.startCapital?"up":"down")+'">'
+        +pct((p.eq/SIM_BATCH.startCapital-1)*100)+"</span></div>";
     }).join("");
 }
 
@@ -1439,7 +1453,7 @@ function renderPicks(){
     +'正式訊號每月11日與財報截止日次日掃描、隔日開盤進場為準，非投資建議。</p>';
   document.getElementById("picklist").innerHTML=cands.length?cands.map(function(x,i){
     var g=x.g,m=x.rep,s=g.signal;
-    var shares=Math.floor(10000/m.close),amt=shares*m.close;
+    var per=simPerAmount(),shares=Math.floor(per/m.close),amt=shares*m.close;
     var bonusTxt=s.bonus===0.30
       ?"突破120日高 <b class=\"up\">"+pct(s.break120Pct)+"</b>，加 <b>0.30</b>"
       :(s.bonus===0.15
@@ -1462,9 +1476,9 @@ function renderPicks(){
       +"<small>成交值 "+yi(m.value)+"</small></span>"
       +'<span class="pnum pshares"><span class="big mono">'
       +(shares>0?shares.toLocaleString()+" 股":"買不到1股")+"</span>"
-      +"<small>建議零股（1萬元÷股價）</small>"
+      +"<small>建議零股（當時本金20%約"+simMoney(per)+"元÷股價，複利推估）</small>"
       +"<small>"+(shares>0?"實際投入約 "+Math.round(amt).toLocaleString()+" 元"
-        :"股價超過1萬元，單檔預算買不到，跳過不硬湊")+"</small></span>"
+        :"股價超過單檔預算，買不到1股，跳過不硬湊")+"</small></span>"
       +'<span class="preason">'+reason+"</span>"
       +'<span class="prule">進場：<b>每月11日與財報截止日次日掃描、隔日開盤</b> · 出場：<b>抱15個交易日全賣</b> · 停損：<b>不設</b> · 停利：<b>不設</b></span>'
       +"</button>";
