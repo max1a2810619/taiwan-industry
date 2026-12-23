@@ -1,7 +1,7 @@
 name: 每日收盤更新細產業資料
 on:
   schedule:
-    - cron: "30 12 * * 1-5"   # UTC 08:30 = 台北 16:30，週一至週五（證交所盤後資料齊全後）
+    - cron: "37 9 * * 1-5"   # UTC 09:37 = 台北 17:37，週一至週五（避開整點/半點排程尖峰）
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,55 +18,86 @@ jobs:
           groups = json.loads(re.search(r"var GROUPS = (\[.*?\]);", html, re.S).group(1))
           codes = [c for _, _, cs in groups for c in cs]
           def fetch(url):
-              last = None
-              for i in range(5):
-                  try:
-                      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                      with urllib.request.urlopen(req, timeout=60) as r:
-                          return json.loads(r.read().decode("utf-8"))
-                  except Exception as e:
-                      last = e; time.sleep(5*(i+1))
-              raise last
-          # --- 今日官方收盤（證交所＋櫃買中心） ---
-          stocks, today, date = {}, {}, ""
-          # STOCK_DAY_ALL 盤後更新太晚（17:00 仍是前一交易日），改用 MI_INDEX 每日收盤行情
-          mi = fetch("https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&type=ALLBUT0999")
-          tbl = [t for t in mi["tables"] if t.get("fields") and t["fields"][0] == "證券代號"][0]
-          m = re.search(r"(\d+)年(\d+)月(\d+)日", tbl["title"])
-          date = "%s%02d%02d" % (m.group(1), int(m.group(2)), int(m.group(3)))
-          for r in tbl["data"]:
+              req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode("utf-8"))
+          # --- 官方收盤：證交所 MI_INDEX + 櫃買 www dailyQuotes（當晚即有，不等 OpenAPI）---
+          def num(v):
               try:
-                  o, h, l = float(r[5].replace(",", "")), float(r[6].replace(",", "")), float(r[7].replace(",", ""))
-                  close = float(r[8].replace(",", ""))
-                  chg = float(r[10].replace(",", "")) * (-1 if "-" in r[9] else 1)
-                  val = float(r[4].replace(",", ""))
+                  s = str(v).replace(",", "").strip()
+                  return float(s) if s not in ("", "--", "-") else None
               except Exception:
-                  continue
-              if close - chg <= 0:
-                  continue
-              stocks[r[0]] = {"name": r[1], "close": close,
-                  "pct": round(chg/(close-chg)*100, 2), "value": val, "mkt": "上市"}
-              today[r[0]] = (o, h, l, close, chg, val)
-          for r in fetch("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"):
-              code = r["SecuritiesCompanyCode"]
-              if code in stocks:
-                  continue
-              try:
-                  o, h, l = float(r["Open"]), float(r["High"]), float(r["Low"])
-                  close = float(r["Close"]); chg = float(str(r["Change"]).strip())
-                  val = float(r["TransactionAmount"])
-              except Exception:
-                  try:
-                      o = h = l = close = float(r["Average"]); chg = 0.0
-                      val = float(r["TransactionAmount"])
-                  except Exception:
+                  return None
+          def fetch_day(iso):
+              """抓指定日上市+上櫃收盤，回傳 (stocks, today)；無資料回傳 (None, None)"""
+              stocks, today = {}, {}
+              ymd = iso.replace("-", "")
+              j = fetch("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=%s&type=ALLBUT0999&response=json" % ymd)
+              for t in j.get("tables", []):
+                  f = t.get("fields") or []
+                  if "證券代號" not in f or "收盤價" not in f or len(t.get("data", [])) < 300:
                       continue
-              if close - chg <= 0:
-                  continue
-              stocks[code] = {"name": r["CompanyName"], "close": close,
-                  "pct": round(chg/(close-chg)*100, 2), "value": val, "mkt": "上櫃"}
-              today[code] = (o, h, l, close, chg, val)
-          iso = "%d-%s-%s" % (int(date[:3])+1911, date[3:5], date[5:7])
+                  ix = {n: k for k, n in enumerate(f)}
+                  for r in t["data"]:
+                      code = str(r[ix["證券代號"]]).strip()
+                      close, diff = num(r[ix["收盤價"]]), num(r[ix["漲跌價差"]])
+                      sign = str(r[ix["漲跌(+/-)"]] or "")
+                      chg = None if diff is None else (-diff if "-" in sign else diff)
+                      o, h, l = num(r[ix["開盤價"]]), num(r[ix["最高價"]]), num(r[ix["最低價"]])
+                      val = num(r[ix["成交金額"]]) or 0
+                      if close is None or chg is None or close - chg <= 0:
+                          continue
+                      o = o if o is not None else close; h = h if h is not None else close; l = l if l is not None else close
+                      stocks[code] = {"name": str(r[ix["證券名稱"]]).strip(), "close": close,
+                          "pct": round(chg/(close-chg)*100, 2), "value": val, "mkt": "上市"}
+                      today[code] = (o, h, l, close, chg, val)
+                  break
+              if len(stocks) < 300:
+                  return None, None
+              ymd2 = iso.replace("-", "%2F")
+              j2 = fetch("https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=%s&response=json" % ymd2)
+              otc = 0
+              for t in j2.get("tables", []):
+                  f = [str(x).strip() for x in (t.get("fields") or [])]
+                  if "代號" not in f or "收盤" not in f or len(t.get("data", [])) < 300:
+                      continue
+                  ix = {n: k for k, n in enumerate(f)}
+                  for r in t["data"]:
+                      code = str(r[ix["代號"]]).strip()
+                      if code in stocks:
+                          continue
+                      close, chg = num(r[ix["收盤"]]), num(r[ix["漲跌"]])
+                      if close is None and num(r[ix["均價"]]) is not None:
+                          close, chg = num(r[ix["均價"]]), 0.0
+                      o, h, l = num(r[ix["開盤"]]), num(r[ix["最高"]]), num(r[ix["最低"]])
+                      val = num(r[ix["成交金額(元)"]]) or 0
+                      if close is None or chg is None or close - chg <= 0:
+                          continue
+                      o = o if o is not None else close; h = h if h is not None else close; l = l if l is not None else close
+                      stocks[code] = {"name": str(r[ix["名稱"]]).strip(), "close": close,
+                          "pct": round(chg/(close-chg)*100, 2), "value": val, "mkt": "上櫃"}
+                      today[code] = (o, h, l, close, chg, val)
+                      otc += 1
+                  break
+              if otc < 200:
+                  return None, None
+              return stocks, today
+          # 找最近交易日：台北今天往前試 12 天（假日/盤中自動退到上一交易日）
+          tz8 = datetime.timezone(datetime.timedelta(hours=8))
+          d0 = datetime.datetime.now(tz8).date()
+          stocks = today = None; iso = ""
+          for back in range(12):
+              cand = (d0 - datetime.timedelta(days=back)).isoformat()
+              try:
+                  s, t = fetch_day(cand)
+              except Exception as e:
+                  print(cand, "抓取失敗", e); continue
+              if s:
+                  stocks, today, iso = s, t, cand
+                  print("最新交易日", iso, "上市+上櫃", len(stocks), "檔")
+                  break
+          if not stocks:
+              raise SystemExit("近12天查不到官方收盤，停止（不覆寫舊資料）")
           # --- 歷史日線 hist.json：不足時以 Yahoo 還原權息日線回補 ---
           hist = json.load(open("hist.json")) if os.path.exists("hist.json") else {}
           need = [c for c in codes if len(hist.get(c, [])) < 130]
@@ -101,16 +132,35 @@ jobs:
                   for code, rows in ex.map(backfill, need):
                       if len(rows) > len(hist.get(code, [])):
                           hist[code] = rows
-          # --- 把今日官方收盤接上歷史（以漲跌幅還原連續性） ---
-          for code in codes:
-              rows = hist.get(code, [])
-              if code in today and rows and rows[-1][0] < iso:
-                  o, h, l, close, chg, val = today[code]
-                  adjc = rows[-1][4] * close / (close - chg)
-                  s = adjc / close
-                  rows.append([iso, round(o*s, 3), round(h*s, 3), round(l*s, 3),
-                               round(adjc, 3), round(val)])
-              hist[code] = rows[-170:]
+          # --- 把官方收盤接上歷史：漏跑的日子逐日補齊（以漲跌幅還原連續性）---
+          last_hist = max([rows[-1][0] for rows in hist.values() if rows], default="")
+          missing = []
+          if last_hist and last_hist < iso:
+              dd = datetime.date.fromisoformat(last_hist)
+              while dd < datetime.date.fromisoformat(iso):
+                  dd += datetime.timedelta(days=1)
+                  if dd.weekday() < 5:
+                      missing.append(dd.isoformat())
+          for day_iso in (missing or [iso]):
+              if day_iso == iso:
+                  day_today = today
+              else:
+                  try:
+                      _, day_today = fetch_day(day_iso)
+                  except Exception as e:
+                      print(day_iso, "補抓失敗", e); day_today = None
+                  if not day_today:
+                      print(day_iso, "無資料（假日）跳過"); continue
+                  print("補齊", day_iso, len(day_today), "檔")
+              for code in codes:
+                  rows = hist.get(code, [])
+                  if code in day_today and rows and rows[-1][0] < day_iso:
+                      o, h, l, close, chg, val = day_today[code]
+                      adjc = rows[-1][4] * close / (close - chg)
+                      s = adjc / close
+                      rows.append([day_iso, round(o*s, 3), round(h*s, 3), round(l*s, 3),
+                                   round(adjc, 3), round(val)])
+                  hist[code] = rows[-170:]
           json.dump(hist, open("hist.json", "w"), separators=(",", ":"))
           def synth_ghist(groups, hist, keep=120, warm=170):
               # hist: {code: [[date,o,h,l,c,value],...]} adjusted OHLC
@@ -150,17 +200,72 @@ jobs:
                           if len(closes) == n:
                               tot += 1; ok += 1 if closes[-1] > sum(closes)/n else 0
                       return round(ok/tot*100) if tot else None
+                  def breadthN(n):
+                      ok = tot = 0
+                      for code in codes:
+                          closes = [r[4] for r in hist.get(code, [])]
+                          if len(closes) > n:
+                              tot += 1; ok += 1 if closes[-1] > closes[-1-n] else 0
+                      return (round(ok/tot*100, 1) if tot else None), tot
+                  br3, br3n = breadthN(3)
+                  br5, br5n = breadthN(5)
                   s = series[-keep:]
                   out[name] = {
                       "o": [round(x[0], 2) for x in s], "h": [round(x[1], 2) for x in s],
                       "l": [round(x[2], 2) for x in s], "c": [round(x[3], 2) for x in s],
                       "v": [round(x[4]/1e8, 2) for x in s],
                       "b20": breadth(20), "b60": breadth(60),
+                      "br3": br3, "br3n": br3n, "br5": br5, "br5n": br5n,
                   }
               return {"dates": all_dates[-keep:], "g": out}
           ghist = synth_ghist(groups, hist)
+          # --- 個股逆勢統計 sstat（近5/10/20、乖離、量能、跌盤日抗跌、均線比）---
+          all_dates2 = sorted({r[0] for rows in hist.values() for r in rows})
+          by2 = {c: {r[0]: r for r in rows[-80:]} for c, rows in hist.items()}
+          mktd = {}
+          for i in range(max(1, len(all_dates2)-30), len(all_dates2)):
+              d, pd = all_dates2[i], all_dates2[i-1]
+              num = den = 0.0
+              for m in by2.values():
+                  if d in m and pd in m and m[pd][4] > 0:
+                      w = m[d][5] or 1
+                      num += w*(m[d][4]/m[pd][4]-1)*100; den += w
+              if den: mktd[d] = num/den
+          def cum2(ds):
+              p = 1.0
+              for d in ds: p *= 1+mktd.get(d, 0)/100
+              return (p-1)*100
+          def ddays(win):
+              dd = [d for d in all_dates2[-win:] if mktd.get(d, 0) <= -0.5]
+              return dd if len(dd) >= 2 else [d for d in all_dates2[-win:] if mktd.get(d, 0) < 0]
+          d10, d20 = ddays(10), ddays(20)
+          sstat = {"date": all_dates2[-1], "mkt": {"r5": round(cum2(all_dates2[-5:]),2),
+              "r10": round(cum2(all_dates2[-10:]),2), "r20": round(cum2(all_dates2[-20:]),2),
+              "d10": d10, "d10m": round(cum2(d10),2), "d20": d20, "d20m": round(cum2(d20),2)}, "s": {}}
+          for c, rows in hist.items():
+              if len(rows) < 21: continue
+              cl = [r[4] for r in rows]; va = [r[5] for r in rows]; hi = [r[2] for r in rows]
+              def ret(n, cl=cl): return round((cl[-1]/cl[-1-n]-1)*100,1) if len(cl) > n else None
+              def ma(n, cl=cl): return sum(cl[-n:])/n if len(cl) >= n else None
+              def dcum(dd, c=c):
+                  m = by2[c]; p = 1.0; up = 0
+                  for d in dd:
+                      pd = all_dates2[all_dates2.index(d)-1]
+                      if d in m and pd in m and m[pd][4] > 0:
+                          rr = m[d][4]/m[pd][4]; p *= rr; up += rr > 1
+                      else: return None, None
+                  return round((p-1)*100,1), up
+              dc10, up10 = dcum(d10); dc20, up20 = dcum(d20)
+              ma5, ma10, ma20, ma60 = ma(5), ma(10), ma(20), ma(60)
+              sstat["s"][c] = [ret(5), ret(10), ret(20), round((cl[-1]/ma20-1)*100,1),
+                  round((sum(va[-5:])/5)/(sum(va[-20:])/20),2) if sum(va[-20:]) else None,
+                  int(round(sum(va[-20:])/20/1e4)), dc10, up10, dc20, up20,
+                  round(ma5/cl[-1],4), round(ma10/cl[-1],4), round(ma20/cl[-1],4),
+                  round(ma60/cl[-1],4) if ma60 else None,
+                  round((cl[-1]/max(hi[-21:-1])-1)*100,1),
+                  round((cl[-1]/max(hi[-61:-1])-1)*100,1) if len(hi) > 60 else None]
           out = {"date": iso, "stocks": {c: stocks[c] for c in codes if c in stocks},
-                 "ghist": ghist}
+                 "ghist": ghist, "sstat": sstat}
           json.dump(out, open("data.json", "w"), ensure_ascii=False, separators=(",", ":"))
           print(iso, len(out["stocks"]), "檔，族群指數至", ghist["dates"][-1])
           PY
