@@ -949,9 +949,9 @@ jobs:
     <div class="simsum" id="tacum" style="border-bottom:0"></div>
     <div class="perfchart" id="tacumchart"></div>
     <p class="def" style="padding-top:2px">權益曲線只連接已知錨點：2020 年初本金 10 萬 → 2026-12-18 App 權益 746,770 元 → 今日權益（每日收盤更新）；中間逐日走勢 App 未提供，連線不代表逐日路徑，橫軸非時間比例。</p>
-    <div class="pickhead"><h3>最新選股（App 掃描 · 共 3 檔）</h3><span>掃描日 2026-12-24 · 成交金額排序 · 單檔 45% 總資產 · 最多 2 檔</span></div>
+    <div class="pickhead"><h3 id="tacandtitle">最新選股（App 掃描 · 共 3 檔）</h3><span id="tacanddate">掃描日 2026-12-24 · 成交金額排序 · 單檔 45% 總資產 · 最多 2 檔</span></div>
     <p class="def" style="padding-bottom:6px"><b>以 App 2026-12-24 掃描結果為準：</b>共 <b>3 檔</b>符合 5 條條件，依<b>成交金額由大到小</b>排序如下（價格與成交量為 App 截圖顯示值，成交金額以價格×成交量估算，排序差距明顯）。<b>#512 實際口徑：</b>單季營益率 2 季平均（avg2）最新值 &gt; 前 1 季 avg2，此口徑下 App 42 筆完成交易＋2 檔持股＝44/44 全對上。</p>
-    <div class="tacand">
+    <div class="tacand" id="tacandlist">
       <div class="tacandrow"><span class="scan mono">掃描日<br>2026-12-24</span>
         <span><span class="cn">1 · 6451 訊芯-KY</span><span class="cmeta">成交金額第 1；App 顯示 182.00 元、成交量 915 張（約 1.67 億元）</span></span>
         <span class="tastat queue">倉位滿 · 排隊第 1</span></div>
@@ -2375,6 +2375,20 @@ var GH_BASE="https://max1a2810619.github.io/taiwan-industry/";
 var GROUP_CODES={}; GROUPS.forEach(function(g){g[2].forEach(function(c){GROUP_CODES[c]=1;});});
 SIM_BATCH.holds.forEach(function(h){GROUP_CODES[h.code]=1;});
 TA_HOLDS.forEach(function(h){GROUP_CODES[h.code]=1;});
+/* 虧轉盈自動掃：讀 turnaround.json（GitHub Actions 每日產），讀不到保留上方寫死名單 */
+fetch('turnaround.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+  if(!d||!d.v2)return;
+  var holds={};TA_HOLDS.forEach(function(h){holds[h.code]=h;});
+  var q=0;
+  document.getElementById('tacandtitle').textContent='最新選股（自動掃描 · 共 '+d.v2.length+' 檔）';
+  document.getElementById('tacanddate').textContent='掃描日 '+d.date+' · 營收 '+d.rev_month+' · 成交金額排序 · 單檔 45% 總資產 · 最多 2 檔';
+  document.getElementById('tacandlist').innerHTML=d.v2.map(function(x,i){
+    var st=holds[x.code]?'<span class="tastat bought">已買進 · 持有中</span>':'<span class="tastat queue">倉位滿 · 排隊第 '+(++q)+'</span>';
+    var val=x.value>=1e8?(x.value/1e8).toFixed(2)+' 億元':Math.round(x.value/1e4).toLocaleString()+' 萬元';
+    return '<div class="tacandrow"><span class="scan mono">掃描日<br>'+d.date+'</span><span><span class="cn">'+(i+1)+' · '+x.code+' '+x.name+'</span><span class="cmeta">成交金額約 '+val+'；收盤 '+(x.close==null?'—':x.close)+' 元；MoM +'+x.mom1+'%/+'+x.mom2+'%、YoY +'+x.yoy+'%、avg2 升 +'+x.delta+'pp</span></span>'+st+'</div>';
+  }).join('')+(d.orig?'<p class="def" style="padding:8px 2px 0">原版（MoM&gt;10%、無 YoY）目前選股：<b>'+(d.orig.length?d.orig.map(function(x){return x.code+' '+x.name;}).join('、'):'無')+'</b></p>':'');
+}).catch(function(){});
+
 function fetchJson(url,ms){
   var ctl=(typeof AbortController!=="undefined")?new AbortController():null;
   var timer=ctl?setTimeout(function(){ctl.abort();},ms||30000):null;
