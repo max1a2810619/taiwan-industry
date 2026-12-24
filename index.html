@@ -65,6 +65,33 @@ button{min-height:40px;cursor:pointer}
 .tatrade .num{text-align:right;font-weight:800}
 .tatrade .sub2{display:block;font-size:12px;color:var(--muted);font-weight:600}
 @media (max-width:640px){.tatrade{grid-template-columns:1fr auto;padding:10px 12px}.tatrade .tx{display:none}}
+/* turnaround: top board 持股出場 + 最新候選 */
+.tanow{border-width:2px}
+.taholdgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:2px 16px 14px}
+.taholdcard{border:1px solid var(--accent);border-radius:12px;background:var(--sel);padding:14px 16px}
+.taholdcard .hn{font-size:20px;font-weight:900;line-height:1.35}
+.taholdcard .hn .mono{color:var(--muted);font-size:14px;margin-left:6px}
+.taholdcard .hmeta2{font-size:13.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+.taholdcard .exit{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.taholdcard .exit .k{margin:0}
+.taholdcard .exit .xd{font-size:26px;font-weight:900;line-height:1.25;color:var(--accent)}
+.taholdcard .exit .xd small{font-size:13px;font-weight:700;color:var(--muted)}
+.tacand{border-top:1px solid var(--line)}
+.tacandrow{display:grid;grid-template-columns:118px 1fr auto;gap:6px 12px;align-items:center;padding:11px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.tacandrow:last-child{border-bottom:0}
+.tacandrow .scan{font-weight:900;color:var(--muted);font-size:13px;line-height:1.5}
+.tacandrow .cn{font-weight:900;font-size:16px}
+.tacandrow .cmeta{display:block;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6;margin-top:2px}
+.tastat{font-size:12.5px;font-weight:900;border-radius:999px;padding:4px 11px;white-space:nowrap;background:var(--chip);color:var(--ink)}
+.tastat.bought{background:var(--up);color:#fff}
+.tastat.queue{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tastat.bought{color:#2a0d0a}.tastat.queue{color:#1a1206}}
+.tarotate{margin:0 16px 14px;border:1px solid var(--accent);border-radius:10px;padding:11px 13px;font-size:13.5px;line-height:1.8;background:var(--sel)}
+.tarotate p{margin:0}.tarotate p+p{margin-top:6px}
+.tarotate .next{font-size:16px;font-weight:900}
+@media (max-width:640px){.taholdgrid{grid-template-columns:1fr;padding:2px 12px 12px}
+.tacandrow{grid-template-columns:1fr auto;padding:11px 12px}.tacandrow .scan{grid-column:1/-1}
+.tarotate{margin-left:12px;margin-right:12px}}
 
 @media (max-width:640px){.tabbar{grid-template-columns:1fr 1fr}.tabbtn{min-height:52px;font-size:15px;padding:6px 2px}.tabbtn small{font-size:10.5px}}
 
@@ -892,22 +919,71 @@ jobs:
   </div>
 
   <div class="tabpage" id="page-turnaround" role="tabpanel" aria-labelledby="tab-turnaround" hidden>
-  <section class="signal" aria-label="虧轉盈選股條件與對帳狀態">
+  <section class="signal tanow" aria-label="目前持股與出場日、最新選股候選、換股輪替">
+    <header>
+      <h2>目前持股與出場日 · 最新選股候選</h2>
+      <span class="sigcount">滿檔 2 檔 · #512 對帳 44/44</span>
+    </header>
+    <p class="def">App 目前持有 <b>2 檔（滿檔）</b>，照規則<b>抱滿 60 個日曆天出場、無停損無停利</b>（出場日遇非交易日順延次一交易日）。現價與未實現損益在下方「App 目前持股」區隨每日收盤重算。</p>
+    <div class="taholdgrid">
+      <div class="taholdcard">
+        <div class="hn">8068 全達<span class="mono">上櫃</span></div>
+        <div class="hmeta2">2026-11-11 買進 <b class="mono">17.20</b> 元 · 23,456 股</div>
+        <div class="exit"><div class="k">出場日（抱滿 60 天）</div>
+        <div class="xd mono">2027-01-10 <small>週日，順延次一交易日賣出</small></div></div>
+      </div>
+      <div class="taholdcard">
+        <div class="hn">6234 高僑<span class="mono">上市</span></div>
+        <div class="hmeta2">2026-11-23 買進 <b class="mono">38.20</b> 元 · 8,809 股</div>
+        <div class="exit"><div class="k">出場日（抱滿 60 天）</div>
+        <div class="xd mono">2027-01-22 <small>週五賣出</small></div></div>
+      </div>
+    </div>
+    <div class="tarotate">
+      <p class="next">下一換股時點：2027-01-10 全達出場（週日，順延次一交易日賣出）→ 當日掃描補位</p>
+      <p><b>換股邏輯（輪替）：</b>每檔抱滿 60 個日曆天，<b>出場日賣出後倉位出現空缺，當日就掃描候選</b>（符合 5 條條件者），<b>依成交金額由大到小補位買進新股</b>（單檔 45% 總資產、最多同時 2 檔）；<b>新持股一樣標買入日，出場日＝買入日＋60 天</b>，到期再賣出、再掃描補位，依此輪替。滿檔期間掃到的候選先排隊，等空缺才買得進。</p>
+      <p>接下來兩次換股：<b>2027-01-10 全達出場</b>（順延次一交易日）→ 掃描補 1 檔；<b>2027-01-22 高僑出場</b> → 再掃描補 1 檔。補位新股的買入日與＋60 天出場日，掃描完成後更新到上方持股卡。</p>
+    </div>
+    <div class="pickhead"><h3>累計報酬（持續計算，每日收盤重算）</h3><span id="tacumdate">計算中…</span></div>
+    <p class="def" style="padding-bottom:6px">算法：<b>累計損益＝已實現損益（42 筆完成交易）＋目前未實現損益（全達＋高僑，依最新收盤價）</b>；<b>總報酬％＝累計損益÷初始本金 10 萬</b>。已實現以 App 2026-12-18 總報酬 <b class="up">+646.77%</b>（權益約 746,770 元）減截圖未實現 -92,057 元反推為 <b>+738,827 元</b> 固定錨點；之後每天未實現隨收盤價變動，累計與權益曲線最後一點同步延伸到今日。未實現未扣賣出費稅；出場換股後，已實現需依實際賣價更新錨點、新持股未實現另計。</p>
+    <div class="simsum" id="tacum" style="border-bottom:0"></div>
+    <div class="perfchart" id="tacumchart"></div>
+    <p class="def" style="padding-top:2px">權益曲線只連接已知錨點：2020 年初本金 10 萬 → 2026-12-18 App 權益 746,770 元 → 今日權益（每日收盤更新）；中間逐日走勢 App 未提供，連線不代表逐日路徑，橫軸非時間比例。</p>
+    <div class="pickhead"><h3>最新選股候選（已用 App 實際口徑驗證）</h3><span>成交金額排序 · 單檔 45% · 最多 2 檔</span></div>
+    <p class="def" style="padding-bottom:6px"><b>#512 實際口徑已解開：</b>單季營益率 <b>2 季平均（avg2）最新值 &gt; 前 1 季 avg2</b>（不是畫面文字寫的「比前 2 季都高」），改用此口徑後 App <b>42 筆完成交易＋2 檔持股＝44/44 全對上</b>。以下為最近兩次已驗證掃描選到的候選：</p>
+    <div class="tacand">
+      <div class="tacandrow"><span class="scan mono">掃描日<br>2026-11-23</span>
+        <span><span class="cn">6234 高僑</span><span class="cmeta">候選中成交金額第一；9 月 MoM +38.4%、10 月 MoM +5.4%、10 月 YoY +335.8%、Q2 盈→Q3 虧</span></span>
+        <span class="tastat bought">已買進 · 持有中</span></div>
+      <div class="tacandrow"><span class="scan mono">掃描日<br>2026-11-23</span>
+        <span><span class="cn">6887 寶綠特-KY</span><span class="cmeta">同日另一檔符合 5 條條件的候選</span></span>
+        <span class="tastat queue">倉位滿 · 排隊未買</span></div>
+      <div class="tacandrow"><span class="scan mono">掃描日<br>2026-11-11</span>
+        <span><span class="cn">8068 全達</span><span class="cmeta">符合 5 條條件，App 買進此檔</span></span>
+        <span class="tastat bought">已買進 · 持有中</span></div>
+      <div class="tacandrow"><span class="scan mono">掃描日<br>2026-11-11</span>
+        <span><span class="cn">1598 岱宇</span><span class="cmeta">同日候選、成交金額較高；未買原因應為倉位／現金排隊，非選股條件不過</span></span>
+        <span class="tastat queue">倉位滿 · 排隊未買</span></div>
+    </div>
+    <p class="disc"><b>現在狀態：滿檔排隊。</b>已持有全達＋高僑 2 檔，新候選就算選到也買不進，要等出場日賣出、倉位空缺當日掃描補位（見上方換股邏輯）。這是 App 回測持股與候選，不是你的實際帳戶持股。</p>
+  </section>
+
+  <section class="signal" aria-label="虧轉盈選股條件與對帳狀態" style="margin-top:16px">
     <header>
       <h2>虧轉盈 v2：複製 App 選股（目標一模一樣）</h2>
-      <span class="sigcount">對帳中 · 尚未驗證一致</span>
+      <span class="sigcount">#512 已對上 44/44 · 整體複製待完成</span>
     </header>
     <p class="def">這頁複製你截圖裡 App 的策略「<b>虧轉盈（約60-70w）- 複製</b>」：下面 5 條選股條件照截圖逐條抄，執行口徑照你定的<b>成交金額排序、單檔 45% 總資產、最多同時持有 2 檔、抱 60 個日曆天</b>。App 回測（2020-01-02～2026-12-18）<b class="up">+646.77%</b>、<b>42 筆完成</b>，截圖當下另持有 2 檔（下方即時重算現價）。</p>
     <ul class="tacond">
-      <li><span class="cid mono">#512</span>最近 1 季的<b>平均營業利益率</b>比前 2 季都來的高<span class="sub2" style="display:block;color:var(--muted);font-size:12.5px">口徑：單季營益率的 2 季平均，最近值 &gt; 前兩個平均值（2026-12-19 與 App 交易對帳確認的定義）</span></li>
+      <li><span class="cid mono">#512</span>最近 1 季的<b>平均營業利益率</b>比前 2 季都來的高（App 畫面文字）<span class="sub2" style="display:block;color:var(--muted);font-size:12.5px">實際口徑（2026-12-24 逐筆對帳解開）：單季營益率的 <b>2 季平均（avg2），最新值 &gt; 前 1 季 avg2</b>，只比前 1 季、不是前 2 季都高；此口徑下 42 筆完成＋2 檔持股 <b>44/44 全對上</b>（含 6234 高僑、2547 日勝生兩個「&gt;前1季✓、&gt;前2季✗」案例）</span></li>
       <li><span class="cid mono">#789</span>連續 2 個月營收月 <b>MoM 都增加 5% 以上</b></li>
       <li><span class="cid mono">#9082</span>近 2 季內營業利益率有發生<b>由盈轉虧</b></li>
       <li><span class="cid mono">#13</span>目前股價<b>大於 0 元並小於 1000 元</b></li>
       <li><span class="cid mono">#30</span>最近 1 個月的營收跟去年同期相比<b>增加 10% 以上（YoY &gt; 10%）</b></li>
     </ul>
     <div class="picknote" style="margin-top:0">
-      <p><span class="no">對帳狀態：尚未驗證一致，不能宣稱跟 App 完全相同。</span>已複製的是 5 條條件文字、排序（成交金額由大到小）、單檔 45%、最多 2 檔、抱 60 日曆天；<b>還沒逐筆對上</b>的是訊號日、候選排序、實際買進價與股數。證據：助理用同條件跑的模型回測是 <b>+834.1%、68 筆</b>（下方權益曲線與買賣明細），跟 App 的 <b>+646.77%</b> 不一樣；模型 12/18 持股是 1598 岱宇、8068 全達（11/10 買 15.65）、2014 中鴻，跟 App 持股（6234 高橋、8068 全達 11/11 買 17.20）也不同。差異已知來源：助理模型最多持有 10 檔（68 筆裡有 12 筆是 App 買不到的「第三檔」，含大贏家）、進場時點與公告日認定、股票池（App 含金融股、模型排除）、資料來源與成交價口徑。</p>
-      <p>要做到一模一樣，下一步是拿 App 的逐筆買賣明細（買進日、股號、價格、股數）跟模型逐筆對帳，把訊號日與排序差異一條一條修到對上為止；在那之前，這頁的回測數字一律分「<b>App 數字</b>」與「<b>助理模型數字</b>」兩種標，不混算、不冒充。</p>
+      <p><span class="ok">#512 已解開：avg2 最新值 &gt; 前 1 季，44/44 全對上</span>（42 筆完成交易＋目前 2 檔持股；6024 群益期補上金融股資料後亦對上）。<span class="no">但整體還不能宣稱跟 App 完全相同：</span>前 1 季版條件較寬、候選池變大，<b>排名／排隊／現金規則仍須整體回測複製 42 筆進出場</b>才算一模一樣；全條件檢查另有 2736 一筆 YoY 異常待查（與 #512 無關）。下方助理模型回測 <b>+834.1%、68 筆</b>是舊口徑（最多持有 10 檔等），跟 App <b>+646.77%</b> 不一樣，尚未用新口徑重跑。</p>
+      <p>在整體複製完成前，這頁的回測數字一律分「<b>App 數字</b>」與「<b>助理模型數字</b>」兩種標，不混算、不冒充；目前持股、出場日、換股輪替與最新候選見本分頁最上方。</p>
     </div>
   </section>
 
@@ -916,7 +992,7 @@ jobs:
       <h2>App 目前持股（截圖 2 檔，現價隨每日收盤更新）</h2>
       <span class="sigcount" id="tastatus">計算中…</span>
     </header>
-    <p class="def">持股照 App 截圖：<b>6234 高橋</b> 2026-11-23 買 38.20 元、8,809 股；<b>8068 全達</b> 2026-11-11 買 17.20 元、23,456 股。截圖（2026-12-18）未實現損益 <b class="down">-92.1K</b>；下方用頁面最新收盤價重算（按頁首「更新最新收盤」同步），損益為價差×股數、未扣賣出費稅。抱滿 60 個日曆天出場：全達約 <b>2027-01-10</b>（週日，順延次一交易日）、高橋約 <b>2027-01-22</b>。這是 App 回測持股，不是你的實際帳戶持股。</p>
+    <p class="def">持股照 App 截圖：<b>6234 高僑</b> 2026-11-23 買 38.20 元、8,809 股；<b>8068 全達</b> 2026-11-11 買 17.20 元、23,456 股。截圖（2026-12-18）未實現損益 <b class="down">-92.1K</b>；下方用頁面最新收盤價重算（按頁首「更新最新收盤」同步），損益為價差×股數、未扣賣出費稅。抱滿 60 個日曆天出場：全達約 <b>2027-01-10</b>（週日，順延次一交易日）、高僑約 <b>2027-01-22</b>。這是 App 回測持股，不是你的實際帳戶持股。</p>
     <div class="simsum" id="tasum"></div>
     <div id="taholds"></div>
     <div class="simnote" id="tanote"></div>
@@ -924,11 +1000,11 @@ jobs:
 
   <section class="signal" aria-label="目前候選與下次訊號" style="margin-top:16px">
     <header>
-      <h2>目前候選：待掃描（不編造新訊號）</h2>
+      <h2>目前候選與下次換股（清單見分頁最上方）</h2>
       <span class="sigcount">下次掃描 2027-01-10</span>
     </header>
-    <p class="def">本頁只有每日收盤價，<b>沒有即時營益率與月營收基本面資料</b>，所以現在<b>沒有可信的目前候選清單</b>，不拿價量推測冒充選股結果。下次掃描時點：<b>2027-01-10</b>（12 月營收公布截止，遇假日順延次一交易日）與財報截止日次日；掃描完成後把符合 5 條的候選依<b>成交金額由大到小</b>排序、單檔 45%、最多 2 檔寫進這裡。注意 App 目前已持有 2 檔（滿檔）：1 月掃描就算有新訊號，也要等全達（約 1/10）或高橋（約 1/22）抱滿出場、現金釋出後才買得進，這正是 App 與助理模型（最多 10 檔）績效差異的主因之一。</p>
-    <p class="def">助理模型最近一次掃描紀錄（2026-12-10，11 月營收，<b>非 App、非目前候選、進場時點已過不要追</b>）：2014 中鴻（模型已持有）、3465 進泰電子、6887 寶綠特-KY，模型因現金／倉位未買進後兩檔。</p>
+    <p class="def">最新已驗證候選列在<b>本分頁最上方</b>：2026-11-23 掃描選到 <b>6234 高僑（已買）</b>與 <b>6887 寶綠特-KY（倉位滿排隊）</b>；2026-11-11 掃描選到 <b>8068 全達（已買）</b>與 <b>1598 岱宇（排隊未買）</b>。<b>換股輪替：</b>出場日賣出後倉位空缺，<b>當日掃描候選、依成交金額由大到小補位新股</b>（單檔 45%、最多 2 檔），新持股標買入日、<b>出場日＝買入日＋60 天</b>，依此輪替。<b>下一換股時點 2027-01-10</b>（全達出場，週日順延次一交易日賣出後當日掃描補位），再下一次 <b>2027-01-22</b>（高僑出場後掃描補位）；補位結果更新到最上方持股卡。</p>
+    <p class="def">助理模型舊口徑掃描紀錄（2026-12-10，11 月營收，<b>非 App 實際口徑、非目前候選、進場時點已過不要追</b>）：2014 中鴻（模型已持有）、3465 進泰電子、6887 寶綠特-KY，模型因現金／倉位未買進後兩檔。</p>
   </section>
 
   <section class="signal" aria-label="助理模型權益曲線與買賣明細" style="margin-top:16px">
@@ -941,20 +1017,20 @@ jobs:
     <div class="perfrows" id="tayears"></div>
     <div class="pickhead"><h3>買賣明細（助理模型 68 筆，最新在前）</h3><span>報酬含費稅；標「模型持有中」為 2026-12-18 標記價</span></div>
     <div id="tatrades"></div>
-    <p class="disc">明細價格為還原權息價（少數與當時市價不同）；模型持股（岱宇／全達／中鴻）與 App 持股（高橋／全達）不同，再次證明兩邊尚未對帳一致。回測含倖存者偏差，參數在同一段歷史上挑選，+834.1% 與 App +646.77% 都不可外推為未來績效。本頁僅供研究參考，不構成投資建議。</p>
+    <p class="disc">明細價格為還原權息價（少數與當時市價不同）；模型持股（岱宇／全達／中鴻）與 App 持股（高僑／全達）不同，再次證明兩邊尚未對帳一致。回測含倖存者偏差，參數在同一段歷史上挑選，+834.1% 與 App +646.77% 都不可外推為未來績效。本頁僅供研究參考，不構成投資建議。</p>
   </section>
 
   <h2>怎麼執行（照 App 口徑）</h2>
   <p class="hint">條件、排序、倉位、持有天數都照截圖與你的設定；唯一還沒驗證的是訊號日與成交口徑跟 App 是否逐筆相同。</p>
   <div class="strat">
     <div class="scard"><div class="step">第 1 步 · 掃描</div><h3>每月 10 日與財報截止日次日</h3>
-      <p>月營收公布截止（每月 10 日）與財報截止日次日（Q1：5/16、Q2：8/15、Q3：11/15、Q4：4/1）用當時已公布資料掃描 5 條條件，<b>全部符合</b>才進候選。同一檔同一組（營收月、最新季）只觸發一次。</p></div>
+      <p>月營收公布截止（每月 10 日）、財報截止日次日（Q1：5/16、Q2：8/15、Q3：11/15、Q4：4/1），以及<b>任一持股出場日賣出、倉位空缺當日</b>，用當時已公布資料掃描 5 條條件，<b>全部符合</b>才進候選。同一檔同一組（營收月、最新季）只觸發一次。</p></div>
     <div class="scard"><div class="step">第 2 步 · 進場</div><h3>成交金額排序，單檔 45%，最多 2 檔</h3>
       <div class="bigline">45% × 最多 2 檔</div>
       <p>同日多檔候選依<b>當日成交金額由大到小</b>依序買；單檔＝當時總資產（現金＋持股市值）的 <b>45%</b>，零股買進；<b>最多同時持有 2 檔</b>，滿檔時新訊號跳過，等出場釋出現金。已持有同檔不重複買。</p></div>
     <div class="scard hot"><div class="step">第 3 步 · 出場</div><h3>抱滿 60 個日曆天全賣</h3>
       <div class="bigline">無停損 · 無停利</div>
-      <p>抱滿 <b>60 個日曆天</b>（非交易日順延）全數賣出，中途不因漲跌提前賣。回測加停損／移動停損都變差；風控靠 45% 單檔上限與最多 2 檔，但兩檔同時大跌時回撤可達三成（模型最大回撤 -31.3%），要抱得住。</p></div>
+      <p>抱滿 <b>60 個日曆天</b>（非交易日順延）全數賣出，中途不因漲跌提前賣。<b>賣出後倉位空缺，當日掃描候選、依成交金額由大到小補位新股</b>，新持股標買入日、<b>出場日＝買入日＋60 天</b>，依此輪替（下一換股：2027-01-10 全達出場補位、2027-01-22 高僑出場補位）。回測加停損／移動停損都變差；風控靠 45% 單檔上限與最多 2 檔，但兩檔同時大跌時回撤可達三成（模型最大回撤 -31.3%），要抱得住。</p></div>
   </div>
   </div>
 
@@ -1504,9 +1580,11 @@ function renderSim(){
 
 
 /* 虧轉盈 v2：App 持股照截圖（現價隨頁面收盤更新）；權益曲線與明細為助理模型（非 App，未對帳一致） */
+/* 累計報酬錨點：App 2026-12-18 總報酬+646.77%（本金10萬→權益746,770），截圖未實現-92,057反推已實現738,827 */
+var TA_CUM={initial:100000,realized:738827,anchorDate:"2026-12-18",anchorEq:746770,anchorUnreal:-92057};
 var TA_HOLDS=[
   {code:"8068",name:"全達",mkt:"上櫃",entry:"2026-11-11",entryPx:17.20,shares:23456,exit:"2027-01-10",fbPx:13.05,fbDate:"2026-12-18"},
-  {code:"6234",name:"高橋",mkt:"上市",entry:"2026-11-23",entryPx:38.20,shares:8809,exit:"2027-01-22",fbPx:38.80,fbDate:"2026-12-18"}
+  {code:"6234",name:"高僑",mkt:"上市",entry:"2026-11-23",entryPx:38.20,shares:8809,exit:"2027-01-22",fbPx:38.80,fbDate:"2026-12-18"}
 ];
 var TA_YEARLY=[["2020",-1.4],["2021",94.7],["2022",24.2],["2023",55.6],["2024",56.7],["2025",21.1],["2026（至12/18）",33.3]];
 var TA_TRADES=[["2020-01-02","2020-03-02","2505","國揚",13.67,13.14,-4.4,0],["2020-01-02","2020-03-02","5531","鄉林",10.85,9.08,-16.8,0],["2020-04-10","2020-06-09","3260","威剛",35.2,41.23,16.4,0],["2020-04-10","2020-06-09","5201","凱衛",20.62,22.72,9.5,0],["2020-06-10","2020-08-10","3052","夆典",8.7,9.05,3.5,0],["2020-07-10","2020-09-08","3260","威剛",40.01,37.16,-7.7,0],["2020-08-17","2020-10-16","2387","精元",46.94,45.05,-4.6,0],["2020-11-16","2021-01-15","1710","東聯",15.98,17.63,9.7,0],["2020-11-16","2021-01-15","4726","永昕",38.6,29.0,-25.3,0],["2020-12-10","2021-02-17","1310","台苯",17.34,16.01,-8.2,0],["2021-02-17","2021-04-19","2104","國際中橡",24.38,29.92,22.0,0],["2021-02-17","2021-04-19","4726","永昕",30.8,46.05,48.6,0],["2021-05-10","2021-07-09","8040","九暘",42.33,69.79,63.9,0],["2021-05-10","2021-07-09","2008","高興昌",18.87,23.07,21.6,0],["2021-05-17","2021-07-16","3615","安可",18.58,21.88,17.1,0],["2021-08-10","2021-10-12","6243","迅杰",39.76,32.39,-19.0,0],["2021-08-16","2021-10-15","2243","宏旭-KY",13.22,20.66,55.3,0],["2021-08-16","2021-10-15","2025","千興",5.67,5.2,-8.9,0],["2021-11-10","2022-01-10","4102","永日",17.44,18.25,4.0,0],["2021-11-10","2022-01-10","3379","彬台",11.44,11.77,2.2,0],["2021-11-15","2022-01-14","8442","威宏-KY",31.04,33.1,6.0,0],["2022-03-10","2022-05-09","4702","中美實",12.89,14.98,15.6,0],["2022-04-11","2022-06-10","2702","華園",18.09,19.31,6.1,0],["2022-05-10","2022-07-11","8442","威宏-KY",40.82,42.2,2.8,0],["2022-07-11","2022-09-12","3685","元創精密",27.15,29.85,9.3,0],["2022-07-11","2022-09-12","6225","天瀚",7.98,12.54,56.2,0],["2022-08-10","2022-10-11","4746","台耀",44.41,42.09,-5.8,0],["2022-11-10","2023-01-09","3266","昇陽",9.52,10.16,6.1,0],["2022-11-15","2023-01-16","6264","富裔",8.32,8.13,-2.9,0],["2023-01-10","2023-03-13","3632","研勤",10.15,11.85,16.1,0],["2023-04-10","2023-06-09","6160","欣技",29.55,35.32,18.8,0],["2023-04-10","2023-06-09","1442","名軒",26.61,24.79,-7.4,0],["2023-06-12","2023-08-11","8087","麗升能源",40.38,44.87,10.5,0],["2023-06-12","2023-08-11","9950","萬國通",14.2,18.4,28.8,0],["2023-08-15","2023-10-16","6177","達麗",21.84,23.67,7.8,0],["2023-08-15","2023-10-16","8011","台通",14.44,16.39,12.9,0],["2023-11-10","2024-01-09","1742","台蠟",16.7,17.15,2.1,0],["2023-11-10","2024-01-09","2506","太設",8.33,9.25,10.3,0],["2024-01-10","2024-03-11","3266","昇陽",17.03,17.65,3.0,0],["2024-01-10","2024-03-11","6225","天瀚",7.98,11.87,47.9,0],["2024-04-01","2024-05-31","2719","燦星旅",56.2,64.0,13.2,0],["2024-04-10","2024-06-11","3664","安瑞-KY",29.4,26.95,-8.9,0],["2024-06-11","2024-08-12","4167","松瑞藥",20.56,18.92,-8.5,0],["2024-06-11","2024-08-12","3710","連展投控",16.38,16.79,1.9,0],["2024-07-10","2024-09-09","2243","宏旭-KY",20.95,21.4,1.6,0],["2024-08-15","2024-10-14","6510","精測",477.4,548.84,14.3,0],["2024-09-10","2024-11-11","2038","海光",15.78,18.18,14.5,0],["2024-11-11","2025-01-10","6510","精測",693.69,803.06,15.1,0],["2024-11-15","2025-01-14","4303","信立",27.37,27.92,1.4,0],["2025-02-10","2025-04-11","1316","上曜",14.2,15.95,11.7,0],["2025-03-10","2025-05-09","4303","信立",37.94,48.85,28.0,0],["2025-05-12","2025-07-11","3073","天方能源",50.52,48.26,-5.0,0],["2025-05-12","2025-07-11","1587","吉茂",30.76,28.2,-8.9,0],["2025-05-16","2025-07-15","2438","翔耀",32.7,27.1,-17.6,0],["2025-08-11","2025-10-13","8088","品安",30.72,38.34,24.1,0],["2025-08-15","2025-10-14","3086","華義*",14.89,18.15,21.2,0],["2025-11-10","2026-01-09","2704","國賓",42.13,41.93,-1.1,0],["2025-11-17","2026-01-16","4120","友華",41.89,41.07,-2.5,0],["2026-01-12","2026-03-13","3207","耀勝",83.3,67.6,-19.3,0],["2026-01-12","2026-03-13","4577","達航科技",52.1,95.5,82.2,0],["2026-02-10","2026-04-13","6456","GIS-KY",43.7,58.0,31.9,0],["2026-05-11","2026-07-13","3490","單井",30.26,30.9,1.5,0],["2026-05-11","2026-07-13","6841","長佳智能",59.4,63.5,6.3,0],["2026-08-10","2026-10-12","6834","天二科技",93.35,145.0,54.4,0],["2026-08-10","2026-10-12","5426","振發",27.7,28.3,1.6,0],["2026-11-10","2026-12-18","1598","岱宇",18.5,18.8,1.0,1],["2026-11-10","2026-12-18","8068","全達",15.65,13.05,-17.1,1],["2026-11-16","2026-12-18","2014","中鴻",14.4,12.9,-10.9,1]];
@@ -1527,15 +1605,51 @@ function renderTurnaround(){
   var pnl=val-cost, asOf=rows.reduce(function(a,r){return r.pxDate>a?r.pxDate:a;},"");
   var stale=rows.filter(function(r){return r.pxDate<asOf;});
   document.getElementById("tastatus").textContent="持有 2 檔（滿檔）· 現價至 "+asOf+(stale.length?"（混合日期）":"");
+  /* 累計報酬持續計算：已實現(錨點)+目前未實現(每日收盤) */
+  var cumPnl=TA_CUM.realized+pnl, equity=TA_CUM.initial+cumPnl,
+      totalRet=cumPnl/TA_CUM.initial*100, dAnchor=equity-TA_CUM.anchorEq;
+  var cumEl=document.getElementById("tacum");
+  if(cumEl){
+    document.getElementById("tacumdate").textContent="現價至 "+asOf+(stale.length?"（混合日期）":"")+" · 每日收盤更新重算";
+    cumEl.innerHTML=
+      '<div><div class="k">已實現損益（42 筆完成）</div><div class="v mono up">+'+simMoney(TA_CUM.realized)+' 元</div>'
+      +'<div class="sub">2026-12-18 錨點反推固定值，出場換股後依實際賣價更新</div></div>'
+      +'<div><div class="k">目前未實現損益（2 檔持股）</div><div class="v mono '+cls(pnl)+'">'+(pnl>=0?"+":"")+simMoney(pnl)+' 元</div>'
+      +'<div class="sub">全達＋高僑依 '+asOf+' 收盤，未扣賣出費稅</div></div>'
+      +'<div><div class="k">累計損益（已實現＋未實現）</div><div class="v mono '+cls(cumPnl)+'">'+(cumPnl>=0?"+":"")+simMoney(cumPnl)+' 元</div>'
+      +'<div class="sub">較 2026-12-18 錨點 <b class="'+cls(dAnchor)+'">'+(dAnchor>=0?"+":"")+simMoney(dAnchor)+' 元</b></div></div>'
+      +'<div><div class="k">總報酬％ / 目前權益</div><div class="v mono '+cls(totalRet)+'">'+pct(totalRet)+'</div>'
+      +'<div class="sub">本金 10 萬 → 權益 <b>'+simMoney(equity)+' 元</b>（至 '+asOf+'）</div></div>';
+    var cpts=[{label:"2020年初",eq:TA_CUM.initial},{label:"2026-12-18",eq:TA_CUM.anchorEq},{label:asOf+"（今日）",eq:equity}];
+    var CW=720,CH=230,cpL=58,cpR=18,cpT=26,cpB=40,cpw=CW-cpL-cpR,cph=CH-cpT-cpB;
+    var cmax=Math.max(800000,equity*1.12),cmin=0;
+    var CX=function(i){return cpL+i/(cpts.length-1)*cpw;};
+    var CY=function(v){return cpT+(cmax-v)/(cmax-cmin)*cph;};
+    var csvg='<svg class="chart" viewBox="0 0 '+CW+" "+CH+'" role="img" aria-label="App累計權益曲線，本金10萬元，2026年12月18日746770元，延伸至今日權益'+Math.round(equity)+'元，總報酬'+totalRet.toFixed(2)+'趴">';
+    [100000,400000,700000].forEach(function(v){
+      if(v>cmax)return;
+      csvg+='<line x1="'+cpL+'" x2="'+(cpL+cpw)+'" y1="'+CY(v)+'" y2="'+CY(v)+'" stroke="var(--line)"/>'
+        +'<text x="'+(cpL-8)+'" y="'+(CY(v)+4)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+(v/10000)+"萬</text>";});
+    csvg+='<polyline fill="none" stroke="var(--up)" stroke-width="3" stroke-linejoin="round" points="'
+      +cpts.map(function(pt,i){return CX(i).toFixed(1)+","+CY(pt.eq).toFixed(1);}).join(" ")+'"/>';
+    cpts.forEach(function(pt,i){
+      csvg+='<circle cx="'+CX(i)+'" cy="'+CY(pt.eq)+'" r="5" fill="var(--up)"/>'
+        +'<text x="'+CX(i)+'" y="'+(CY(pt.eq)-12)+'" font-size="13" font-weight="700" text-anchor="middle" fill="var(--ink)">'
+        +(pt.eq/10000).toFixed(1)+"萬</text>"
+        +'<text x="'+CX(i)+'" y="'+(CH-14)+'" font-size="12.5" text-anchor="middle" fill="var(--muted)">'
+        +esc(pt.label)+"</text>";});
+    csvg+="</svg>";
+    document.getElementById("tacumchart").innerHTML=csvg;
+  }
   document.getElementById("tasum").innerHTML=
     '<div><div class="k">未實現損益（價差×股數）</div><div class="v mono '+cls(pnl)+'">'+(pnl>=0?"+":"")+simMoney(pnl)+' 元</div>'
     +'<div class="sub">App 截圖 2026-12-18 為 -92,100 元；此處隨最新收盤重算，未扣賣出費稅</div></div>'
     +'<div><div class="k">持股市值 / 成本</div><div class="v mono">'+simMoney(val)+' 元</div>'
     +'<div class="sub">成本 '+simMoney(cost)+' 元 · 合計報酬 <b class="'+cls(pnl)+'">'+pct(cost?pnl/cost*100:0)+'</b></div></div>'
-    +'<div><div class="k">App 回測總報酬</div><div class="v mono up">+646.77%</div>'
-    +'<div class="sub">2020-01-02～2026-12-18 · 42 筆完成（截圖）；助理模型 +834.1% · 68 筆，未對帳一致</div></div>'
-    +'<div><div class="k">下次掃描 / 出場</div><div class="v mono">2027-01-10 掃描</div>'
-    +'<div class="sub">目前滿檔 2 檔；全達約 1/10、高橋 1/22 抱滿 60 天出場後才有現金買新訊號</div></div>';
+    +'<div><div class="k">累計總報酬（至 '+asOf+'）</div><div class="v mono '+cls(totalRet)+'">'+pct(totalRet)+'</div>'
+    +'<div class="sub">已實現 +'+simMoney(TA_CUM.realized)+' ＋未實現 '+(pnl>=0?"+":"")+simMoney(pnl)+' 元；2026-12-18 錨點 +646.77%，每日收盤重算</div></div>'
+    +'<div><div class="k">下一換股時點</div><div class="v mono">2027-01-10 全達出場補位</div>'
+    +'<div class="sub">出場日賣出後倉位空缺，當日掃描候選依成交金額補位；再下一次 2027-01-22 高僑出場補位，新股出場＝買入日＋60 天</div></div>';
   document.getElementById("taholds").innerHTML=rows.map(function(r,i){
     var h=r.h;
     return '<div class="hold"><span class="rank mono">'+(i+1)+"</span>"
@@ -1548,10 +1662,10 @@ function renderTurnaround(){
       +'<small>未實現 <b class="'+cls(r.pnl)+'">'+(r.pnl>=0?"+":"")+simMoney(r.pnl)+' 元</b> · 市值 '+simMoney(r.val)+' 元</small></span></div>';
   }).join("");
   document.getElementById("tanote").innerHTML=
-    "<p><b>目前結論：</b>App 滿檔持有全達與高橋，合計未實現 <b class=\""+cls(pnl)+"\">"+(pnl>=0?"+":"")+simMoney(pnl)+" 元（"+pct(cost?pnl/cost*100:0)+"）</b>，"
-    +"照規則抱滿 60 個日曆天出場（全達約 2027-01-10、高橋 2027-01-22），中途不設停損停利；1/10 掃描的新訊號要等出場釋出現金才買得進。"
+    "<p><b>目前結論：</b>App 滿檔持有全達與高僑，合計未實現 <b class=\""+cls(pnl)+"\">"+(pnl>=0?"+":"")+simMoney(pnl)+" 元（"+pct(cost?pnl/cost*100:0)+"）</b>，"
+    +"照規則抱滿 60 個日曆天出場（全達約 2027-01-10、高僑 2027-01-22），中途不設停損停利；出場日賣出後倉位空缺，當日掃描依成交金額補位。累計損益（已實現＋未實現）<b class=\""+cls(cumPnl)+"\">"+(cumPnl>=0?"+":"")+simMoney(cumPnl)+" 元，總報酬 "+pct(totalRet)+"</b>，權益 "+simMoney(equity)+" 元，每日收盤更新重算。"
     +(stale.length?" <b>注意：有 "+stale.length+" 檔現價日期落後，損益是混合日期估算，按「更新最新收盤」補齊後再看。</b>":"")
-    +"</p><p><b>對帳提醒：</b>這兩檔是 App 截圖持股；助理模型同期間持股是岱宇／全達（11/10 買 15.65）／中鴻，買進日與價格都不同，所以本頁不宣稱選股已與 App 完全相同——條件已複製，逐筆對帳尚未完成。</p>";
+    +"</p><p><b>對帳提醒：</b>#512 實際口徑（avg2 &gt; 前 1 季）已對上 44/44，含這兩檔持股；但排名／排隊／現金規則的整體複製尚未完成，下方助理模型（舊口徑）持股與績效仍與 App 不同，不要混看。</p>";
   /* 助理模型逐年權益曲線（10萬起，對數尺度） */
   var eq=100000,pts=[{label:"2020年初",eq:eq,ret:null}];
   TA_YEARLY.forEach(function(y){eq*=1+y[1]/100;pts.push({label:y[0],eq:eq,ret:y[1]});});
