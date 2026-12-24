@@ -1,0 +1,188 @@
+name: 虧轉盈自動掃描
+on:
+  schedule:
+    - cron: "42 9 * * 1-5"   # UTC 09:42 = 台北 17:42，週一至週五（收盤資料更新後）
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 抓營收財報掃虧轉盈 v2+原版，產 turnaround.json
+        run: |
+          python3 - << 'PY'
+          import json, csv, io, os, datetime, urllib.request
+
+          BASE = "https://mopsfin.twse.com.tw/opendata/"
+          def fetch_csv(name):
+              req = urllib.request.Request(BASE + name, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  text = r.read().decode("utf-8-sig", "replace")
+              return list(csv.DictReader(io.StringIO(text)))
+          def num(v):
+              try:
+                  return float(str(v).replace(",", "").strip())
+              except Exception:
+                  return None
+
+          hist = json.load(open("turnaround-history.json", encoding="utf-8")) if os.path.exists("turnaround-history.json") else {}
+          names = {}
+          # --- 月營收（上市+上櫃）：當月營收千元，append 到歷史 ---
+          rev_month = None
+          for fn in ("t187ap05_L.csv", "t187ap05_O.csv"):
+              try:
+                  rows = fetch_csv(fn)
+              except Exception as e:
+                  print("rev fetch fail", fn, e); continue
+              for r in rows:
+                  code = str(r.get("公司代號", "")).strip()
+                  ym = str(r.get("資料年月", "")).strip()  # 民國 YYYMM
+                  amt = num(r.get("營業收入-當月營收"))
+                  if len(code) != 4 or not ym.isdigit() or amt is None:
+                      continue
+                  y, m = int(ym[:-2]) + 1911, int(ym[-2:])
+                  key = f"{y}-{m:02d}"; rev_month = max(rev_month or key, key)
+                  names[code] = str(r.get("公司名稱", "")).strip()
+                  h = hist.setdefault(code, {"q": [], "r": []})
+                  h["r"] = [x for x in h.get("r", []) if x[0] != key] + [[key, amt * 1000]]
+                  h["r"] = sorted(h["r"])[-14:]
+          # --- 綜合損益（累計）-> 單季營益率 ---
+          QEND = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}
+          for suf in ("L_ci", "O_ci", "L_mim", "O_mim", "L_bd", "O_bd", "L_fh", "O_fh", "L_ins", "O_ins", "L_basi", "O_basi"):
+              try:
+                  rows = fetch_csv(f"t187ap06_{suf}.csv")
+              except Exception as e:
+                  print("fin fetch fail", suf, e); continue
+              for r in rows:
+                  code = str(r.get("公司代號", "")).strip()
+                  yr, q = num(r.get("年度")), num(r.get("季別"))
+                  if len(code) != 4 or not yr or not q:
+                      continue
+                  y = int(yr) + 1911 if yr < 1000 else int(yr)
+                  qdate = f"{y}-{QEND[int(q)]}"
+                  rev, op = num(r.get("營業收入")), num(r.get("營業利益（損失）"))
+                  if rev is None:  # 金融業：利息淨收益+利息以外淨損益
+                      a, b = num(r.get("利息淨收益")), num(r.get("利息以外淨損益"))
+                      if a is not None and b is not None:
+                          rev = a + b
+                          op = rev - (num(r.get("呆帳費用")) or 0) - (num(r.get("承諾及保證責任準備提存")) or 0) - (num(r.get("營業費用")) or 0)
+                  if not rev or rev <= 0 or op is None:
+                      continue
+                  rev, op = rev * 1000, op * 1000
+                  h = hist.setdefault(code, {"q": [], "r": []})
+                  c = h.get("c")
+                  if c and c[0] == qdate:
+                      continue
+                  if int(q) == 1:
+                      srev, sop = rev, op
+                  elif c and c[0][:4] == str(y):
+                      srev, sop = rev - c[1], op - c[2]
+                  else:
+                      h["c"] = [qdate, rev, op]; continue  # 無前季累計，先存累計下季再算
+                  h["c"] = [qdate, rev, op]
+                  if srev > 0:
+                      h["q"] = sorted([x for x in h.get("q", []) if x[0] != qdate] + [[qdate, round(sop / srev, 6)]])[-5:]
+          # --- 收盤價/成交金額（repo 既有 data.json）---
+          prices = {}
+          if os.path.exists("data.json"):
+              d = json.load(open("data.json", encoding="utf-8"))
+              prices = d.get("stocks", {})
+              price_date = d.get("date")
+          else:
+              price_date = None
+          # 補抓上市全市場成交金額（候選可能不在細產業成分股，如 6234）
+          if price_date:
+              try:
+                  ymd = price_date.replace("-", "")
+                  req = urllib.request.Request(
+                      f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={ymd}&type=ALLBUT0999&response=json",
+                      headers={"User-Agent": "Mozilla/5.0"})
+                  j = json.loads(urllib.request.urlopen(req, timeout=60).read().decode("utf-8"))
+                  for t in j.get("tables", []):
+                      f = t.get("fields") or []
+                      if "證券代號" in f and "成交金額" in f and len(t.get("data", [])) > 300:
+                          ix = {n: k for k, n in enumerate(f)}
+                          for r in t["data"]:
+                              code = str(r[ix["證券代號"]]).strip()
+                              if code not in prices:
+                                  prices[code] = {"name": str(r[ix["證券名稱"]]).strip(),
+                                                  "close": num(r[ix["收盤價"]]), "value": num(r[ix["成交金額"]]) or 0}
+                          break
+              except Exception as e:
+                  print("mi_index fail", e)
+              try:
+                  ymd2 = price_date.replace("-", "%2F")
+                  req = urllib.request.Request(
+                      f"https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date={ymd2}&response=json",
+                      headers={"User-Agent": "Mozilla/5.0"})
+                  j = json.loads(urllib.request.urlopen(req, timeout=60).read().decode("utf-8"))
+                  for t in j.get("tables", []):
+                      f = [str(x).strip() for x in (t.get("fields") or [])]
+                      if "代號" in f and "成交金額(元)" in f and len(t.get("data", [])) > 300:
+                          ix = {n: k for k, n in enumerate(f)}
+                          for r in t["data"]:
+                              code = str(r[ix["代號"]]).strip()
+                              if code not in prices:
+                                  prices[code] = {"name": str(r[ix["名稱"]]).strip(),
+                                                  "close": num(r[ix["收盤"]]), "value": num(r[ix["成交金額(元)"]]) or 0}
+                          break
+              except Exception as e:
+                  print("tpex fail", e)
+
+          def scan(mom_thr, yoy_thr):
+              out = []
+              for code, h in hist.items():
+                  qs, rs = h.get("q", []), h.get("r", [])
+                  if len(qs) < 3 or len(rs) < 3:
+                      continue
+                  m = [x[1] for x in qs[-3:]]
+                  avg2, prev = (m[2] + m[1]) / 2, (m[1] + m[0]) / 2
+                  if avg2 - prev <= 0.005:  # #512 升 >0.5pp
+                      continue
+                  if not ((m[0] > 0 > m[1]) or (m[1] > 0 > m[2])):  # 近2季由盈轉虧
+                      continue
+                  rmap = dict(rs); keys = sorted(rmap)
+                  last = keys[-1]
+                  def shift(ym, k):
+                      y, mo = int(ym[:4]), int(ym[5:7]) - k
+                      while mo <= 0: y, mo = y - 1, mo + 12
+                      return f"{y}-{mo:02d}"
+                  if any(shift(last, k) not in rmap or rmap[shift(last, k)] <= 0 for k in (1, 2)):
+                      continue
+                  mom1 = rmap[shift(last, 1)] / rmap[shift(last, 2)] - 1
+                  mom2 = rmap[last] / rmap[shift(last, 1)] - 1
+                  if mom1 <= mom_thr or mom2 <= mom_thr:
+                      continue
+                  yoy = None
+                  if shift(last, 12) in rmap and rmap[shift(last, 12)] > 0:
+                      yoy = rmap[last] / rmap[shift(last, 12)] - 1
+                  if yoy_thr is not None and (yoy is None or yoy <= yoy_thr):
+                      continue
+                  p = prices.get(code, {})
+                  close, value = p.get("close"), p.get("value") or 0
+                  if close is not None and not (0 < close < 1000):
+                      continue
+                  out.append({"code": code, "name": names.get(code) or p.get("name", ""),
+                              "close": close, "value": value,
+                              "mom1": round(mom1 * 100, 1), "mom2": round(mom2 * 100, 1),
+                              "yoy": round(yoy * 100, 1) if yoy is not None else None,
+                              "avg2": round(avg2 * 100, 2), "delta": round((avg2 - prev) * 100, 2),
+                              "rev_month": last, "quarter": qs[-1][0]})
+              return sorted(out, key=lambda x: -x["value"])
+
+          today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).date().isoformat()
+          result = {"date": today, "price_date": price_date, "rev_month": rev_month,
+                    "v2": scan(0.05, 0.10), "orig": scan(0.10, None)}
+          json.dump(result, open("turnaround.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          json.dump(hist, open("turnaround-history.json", "w", encoding="utf-8"), separators=(",", ":"))
+          print(today, "v2", [x["code"] for x in result["v2"]], "orig", [x["code"] for x in result["orig"]])
+          PY
+      - name: 有變動才 commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add turnaround.json turnaround-history.json
+          git diff --cached --quiet || git commit -m "虧轉盈自動掃描 $(date +%F)"
+          git push
