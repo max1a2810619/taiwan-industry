@@ -12,11 +12,11 @@
 :root{
   --bg:#edf0f3; --panel:#ffffff; --panel2:#f4f6f8; --ink:#16202b; --muted:#5d6b7a;
   --line:#d8dee5; --up:#c81e1e; --down:#067647; --flat:#667085; --accent:#b54708;
-  --chip:#e4e9ee; --sel:#fff4e5;
+  --chip:#e4e9ee; --sel:#fff4e5; --sv1:#b54708; --sv2:#175cd3; --sv3:#6941c6;
 }
 @media (prefers-color-scheme:dark){
   :root{--bg:#0c1219;--panel:#141d28;--panel2:#101823;--ink:#e8eef4;--muted:#93a3b4;
-  --line:#263242;--up:#ff6b5e;--down:#32c98a;--flat:#93a3b4;--accent:#ffb25e;--chip:#1d2938;--sel:#2a2113;}
+  --line:#263242;--up:#ff6b5e;--down:#32c98a;--flat:#93a3b4;--accent:#ffb25e;--chip:#1d2938;--sel:#2a2113;--sv1:#dc8a3d;--sv2:#4a7fd4;--sv3:#8a76d6;}
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
@@ -45,7 +45,7 @@ button{min-height:40px;cursor:pointer}
 @media (max-width:640px){.updatebtn{flex:1 1 100%;justify-content:center}.updatestatus{flex:1 1 100%}}
 
 /* tabs */
-.tabbar{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;
+.tabbar{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:16px;
   box-shadow:0 4px 16px rgba(0,0,0,.08)}
 .tabbtn{min-height:54px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:900;
@@ -102,8 +102,78 @@ button{min-height:40px;cursor:pointer}
 .tacandrow{grid-template-columns:1fr auto;padding:11px 12px}.tacandrow .scan{grid-column:1/-1}
 .tarotate{margin-left:12px;margin-right:12px}}
 
-@media (max-width:640px){.tabbar{grid-template-columns:1fr 1fr}.tabbtn{min-height:52px;font-size:15px;padding:6px 2px}.tabbtn small{font-size:10.5px}}
+@media (max-width:640px){.tabbar{grid-template-columns:repeat(6,1fr)}.tabbtn{grid-column:span 2;min-height:52px;font-size:15px;padding:6px 2px}.tabbtn small{font-size:10.5px}#tab-turnaround,#tab-savings{grid-column:span 3}}
 
+
+
+/* savings: 存股 */
+#page-savings .signal{margin-top:0}
+.svbars{padding:2px 16px 6px}
+.svbarlab{font-size:12.5px;color:var(--muted);font-weight:800;margin:10px 0 6px}
+.svbar{display:flex;height:46px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.svbar.target{height:32px}
+.svseg{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+  font-weight:900;font-size:14.5px;line-height:1.25;min-width:0;padding:2px 4px;text-align:center;
+  white-space:nowrap;overflow:hidden}
+.svseg small{font-size:11.5px;font-weight:700}
+.svseg.s1{background:var(--sv1)} .svseg.s2{background:var(--sv2)} .svseg.s3{background:var(--sv3)}
+.svhold{display:grid;grid-template-columns:34px 1.25fr .8fr .85fr .95fr;gap:6px 12px;align-items:start;
+  padding:14px 16px;border-top:1px solid var(--line)}
+.svhold .hname{font-size:17px;font-weight:900;line-height:1.35}
+.svhold .hmeta{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:2px}
+.svhold .hnum{text-align:right}
+.svhold .hnum .big{font-size:20px;font-weight:900;line-height:1.3}
+.svhold .hnum small{display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.55}
+.svdot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.svdot.s1{background:var(--sv1)} .svdot.s2{background:var(--sv2)} .svdot.s3{background:var(--sv3)}
+.svshares{display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:4px}
+.svshares label{font-size:12px;color:var(--muted);font-weight:700}
+.svshares input{width:104px;min-height:40px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel2);color:var(--ink);padding:0 9px;text-align:right;
+  font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700}
+.svact{grid-column:2/-1;font-size:13px;line-height:1.75;color:var(--muted);
+  border-top:1px dashed var(--line);padding-top:7px}
+.svact b{color:var(--accent)}
+.svremind{list-style:none;margin:0 16px 14px;padding:0;display:grid;gap:8px}
+.svremind li{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--panel2);
+  font-size:14px;line-height:1.75}
+.svremind li.hot{border-color:var(--accent);background:var(--sel)}
+.svremind b{font-weight:900}
+.svtag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:900;border-radius:999px;
+  padding:2px 10px;margin-right:8px;background:var(--chip);color:var(--ink);white-space:nowrap;vertical-align:1px}
+.svtag.hot{background:var(--up);color:#fff}
+.svtag.ok{background:var(--down);color:#fff}
+@media (prefers-color-scheme:dark){.svtag.hot{color:#2a0d0a}.svtag.ok{color:#06231a}}
+.svform{display:grid;grid-template-columns:1fr 1.2fr .8fr 1fr 1fr auto;gap:10px;align-items:end;padding:4px 16px 14px}
+.svform label{display:block;font-size:12.5px;color:var(--muted);font-weight:800}
+.svform input,.svform select{display:block;width:100%;min-height:46px;margin-top:5px;border:1px solid var(--line);
+  border-radius:10px;background:var(--panel2);color:var(--ink);padding:0 11px;font-size:15px}
+.svform .svadd{border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:16px;
+  font-weight:900;padding:0 22px;min-height:46px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.svform .svadd{color:#1a1206}}
+.svrec{display:grid;grid-template-columns:104px 1fr auto auto;gap:6px 12px;align-items:center;
+  padding:10px 16px;border-top:1px solid var(--line);font-size:14px}
+.svrec .rmeta{display:block;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6}
+.svrec .amt{text-align:right;font-weight:900}
+.svdel{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:0 14px;
+  font-size:13px;font-weight:800;min-height:38px;color:var(--muted)}
+.svtools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 4px}
+.svtools .btn{min-height:44px;cursor:pointer}
+@media (max-width:900px){.svform{grid-template-columns:1fr 1fr}.svform .svadd{grid-column:1/-1}}
+@media (max-width:760px){
+  .svhold{grid-template-columns:28px 1fr auto;padding:12px}
+  .svhold .hentry{grid-column:2/3;text-align:left}
+  .svhold .hnow{grid-column:3/4}
+  .svhold .hpnl{grid-column:2/-1;text-align:left}
+  .svshares{justify-content:flex-start}
+  .svact{grid-column:2/-1}
+  .svbars{padding-left:12px;padding-right:12px}
+  .svremind{margin-left:12px;margin-right:12px}
+  .svform{padding-left:12px;padding-right:12px}
+  .svrec{grid-template-columns:1fr auto;padding:10px 12px}
+  .svrec .rdate{grid-column:1/-1}
+  .svtools{padding-left:12px;padding-right:12px}
+}
 
 /* contra: 逆勢強勢 */
 #page-contra .signal{margin-top:0}
@@ -444,7 +514,7 @@ footer a{color:var(--accent);font-weight:700}
 
   <div class="updatebar">
     <button class="updatebtn" id="updateBtn" type="button"><span class="spin" aria-hidden="true">↻</span><span id="updateBtnTxt">更新最新收盤</span></button>
-    <div class="updatestatus" id="updateStatus" role="status" aria-live="polite">目前顯示內建快照，正在讀每日檔…按下按鈕會抓證交所最新交易日收盤，並重算細產業／策略／逆勢／虧轉盈四頁。</div>
+    <div class="updatestatus" id="updateStatus" role="status" aria-live="polite">目前顯示內建快照，正在讀每日檔…按下按鈕會抓證交所最新交易日收盤，並重算細產業／策略／逆勢／虧轉盈／存股五頁。</div>
   </div>
 
   <div class="tabbar" role="tablist" aria-label="頁面分頁">
@@ -452,6 +522,7 @@ footer a{color:var(--accent);font-weight:700}
     <button class="tabbtn" id="tab-strategy" type="button" role="tab" data-tab="strategy" aria-selected="false" aria-controls="page-strategy">策略選股<small>模擬持股 · 績效 · 候選前 5 檔 · 六步規則</small></button>
     <button class="tabbtn" id="tab-contra" type="button" role="tab" data-tab="contra" aria-selected="false" aria-controls="page-contra">逆勢強勢<small>逆勢個股 · 消息面原因 · 抗跌強勢</small></button>
     <button class="tabbtn" id="tab-turnaround" type="button" role="tab" data-tab="turnaround" aria-selected="false" aria-controls="page-turnaround">虧轉盈<small>盤中即時選股 · 持股損益 · 回測明細</small></button>
+    <button class="tabbtn" id="tab-savings" type="button" role="tab" data-tab="savings" aria-selected="false" aria-controls="page-savings">存股<small>0050 · 981 · 台積電 佔比與減碼提醒</small></button>
   </div>
 
   <div class="tabpage" id="page-industry" role="tabpanel" aria-labelledby="tab-industry">
@@ -1031,6 +1102,67 @@ jobs:
       <div class="bigline">無停損 · 無停利</div>
       <p>持有<b>大於 60 天後的第一個交易日</b>（第 61 天起，遇假日順延）全數賣出，中途不因漲跌提前賣。<b>賣出後倉位空缺，當日掃描候選、依成交金額由大到小補位新股</b>，新持股標買入日、<b>出場日＝持有大於 60 天後的第一個交易日</b>，依此輪替（下一換股：2027-01-11 全達出場補位、2027-01-25 高僑出場補位）。回測加停損／移動停損都變差；風控靠 45% 單檔上限與最多 2 檔，但兩檔同時大跌時回撤可達三成（模型最大回撤 -31.3%），要抱得住。</p></div>
   </div>
+  </div>
+
+  <div class="tabpage" id="page-savings" role="tabpanel" aria-labelledby="tab-savings" hidden>
+  <section class="signal" aria-label="存股目前佔比與目標佔比">
+    <header>
+      <h2>存股：0050／00981A／台積電</h2>
+      <span class="sigcount" id="svstatus">目標佔比 50／20／30</span>
+    </header>
+    <p class="def">只算<b>存股三檔</b>，其他個股照各分頁紀律操作、不列入這裡的佔比。基準是你 2026-12-25 提供的市值：<b>0050 共 42,184 元、00981A 共 34,107 元、台積電共 41,994 元，合計 118,285 元</b>。股數先依 2026-12-24 收盤價（0050：89.25、981：19.50、台積電：2,120）反推，請把下方股數改成券商裡的實際股數；之後<b>盤中每 30 秒用即時價重算市值與佔比</b>，買賣填紀錄也會馬上更新。</p>
+    <div class="talivebar"><span class="dot" id="svdot"></span><span class="talivestatus" id="svlivestatus" role="status" aria-live="polite">盤中即時報價載入中…</span><button class="talivebtn" id="svLiveBtn" type="button">立即更新盤中報價</button></div>
+    <div class="simsum" id="svsum"></div>
+    <div class="svbars">
+      <div class="svbarlab" id="svbarnowlab">目前佔比</div>
+      <div class="svbar" id="svbarnow" role="img" aria-label="存股目前佔比"></div>
+      <div class="svbarlab">應該的佔比（目標）</div>
+      <div class="svbar target" id="svbartarget" role="img" aria-label="存股目標佔比，0050佔50趴，00981A佔20趴，台積電佔30趴"></div>
+    </div>
+    <div id="svholds"></div>
+    <div class="simnote" id="svnote"></div>
+  </section>
+
+  <section class="signal" aria-label="存股減碼與加碼提醒" style="margin-top:16px">
+    <header>
+      <h2>何時減碼、何時加碼</h2>
+      <span class="sigcount">觸發才動，平常不用盯</span>
+    </header>
+    <p class="def">規則先講白話：<b>981 漲太多就賣一點轉去 0050；新錢先補 0050；台積電太重就停買；每季檢查一次就好。</b>下面每一條都會依目前佔比與即時價自動標「已觸發／未觸發」。</p>
+    <ul class="svremind" id="svreminders"></ul>
+  </section>
+
+  <section class="signal" aria-label="存股買進賣出紀錄" style="margin-top:16px">
+    <header>
+      <h2>買進／賣出紀錄</h2>
+      <span class="sigcount" id="svreccount">尚無紀錄</span>
+    </header>
+    <p class="def">買了或賣了就填一筆：<b>股數自動加減、佔比馬上重算</b>。價格留空會自動帶目前即時價（非盤中帶最後成交價）。紀錄與股數<b>存在這台裝置的瀏覽器</b>，換手機／換瀏覽器不會跟過去；重要時按下方「匯出備份」，換裝置再「匯入備份」。</p>
+    <form class="svform" id="svform">
+      <label>日期<input type="date" id="svDate" required></label>
+      <label>股票<select id="svCode">
+        <option value="0050">0050 元大台灣50</option>
+        <option value="00981A">00981A 主動統一台股增長</option>
+        <option value="2330">2330 台積電</option>
+      </select></label>
+      <label>買／賣<select id="svSide">
+        <option value="buy">買進</option>
+        <option value="sell">賣出</option>
+      </select></label>
+      <label>股數<input type="number" id="svShares" min="0" step="any" inputmode="decimal" placeholder="例：100" required></label>
+      <label>價格（可留空）<input type="number" id="svPrice" min="0" step="any" inputmode="decimal" placeholder="自動帶即時價"></label>
+      <button class="svadd" type="submit">加入紀錄</button>
+    </form>
+    <div id="svrecords"></div>
+    <div class="svtools">
+      <button class="btn" id="svExport" type="button">匯出備份</button>
+      <label class="btn" for="svImportFile">匯入備份</label>
+      <input type="file" id="svImportFile" accept="application/json,.json" hidden>
+      <button class="btn" id="svReset981" type="button">981 賣完後：基準價改為現價</button>
+      <button class="btn" id="svReset" type="button">重設回 12/25 快照</button>
+    </div>
+    <p class="disc">刪除一筆紀錄會把那筆的股數加減倒回去。股數與券商對不上時，直接改上方股數校正即可，不用補假紀錄。981「漲 30%」的基準價一開始是 2026-12-24 收盤 19.50 元；照規則賣回 20% 之後，按「基準價改為現價」，下一次漲 30% 從新基準重新起算。</p>
+  </section>
   </div>
 
   <footer>
@@ -2425,7 +2557,7 @@ function renderDetail(){
 function render(){
   var list=filtered();
   if(list.length && !list.some(function(g){return g.name===state.sel;})) state.sel=list[0].name;
-  renderSummary(); renderSignal(); renderContra(); renderTurnaround(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
+  renderSummary(); renderSignal(); renderContra(); renderTurnaround(); renderSavings(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
 }
 
 function showTab(name,scrollTop){
@@ -2436,8 +2568,10 @@ function showTab(name,scrollTop){
   document.getElementById("page-strategy").hidden=name!=="strategy";
   document.getElementById("page-contra").hidden=name!=="contra";
   document.getElementById("page-turnaround").hidden=name!=="turnaround";
+  document.getElementById("page-savings").hidden=name!=="savings";
   if(name==="contra")ensureHist();
   if(name==="turnaround")fetchTaLive(false);
+  if(name==="savings")fetchSavLive(false);
   if(scrollTop)window.scrollTo({top:0,behavior:"auto"});
 }
 function select(name,scroll){
@@ -2499,7 +2633,7 @@ document.addEventListener("click",function(e){
 
 document.querySelector(".tabbar").addEventListener("keydown",function(e){
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
-  var tabs=["industry","strategy","contra","turnaround"];
+  var tabs=["industry","strategy","contra","turnaround","savings"];
   var cur=document.querySelector('[data-tab][aria-selected="true"]');
   var idx=cur?tabs.indexOf(cur.dataset.tab):0;
   var next=tabs[(idx+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];
@@ -2972,9 +3106,425 @@ toTopBtn.addEventListener("click",function(){
   window.scrollTo({top:0,behavior:rm?"auto":"smooth"});
 });
 
+/* ===== 存股：0050／00981A／台積電，目標佔比 50／20／30。
+   基準市值為 2026-12-25 提供數字，股數依 2026-12-24 收盤反推、可改；
+   股數與買賣紀錄存瀏覽器 localStorage，盤中以鉅亨即時價重算佔比。 ===== */
+var SAV_ITEMS=[
+  {code:"0050",name:"元大台灣50",short:"0050",target:50,baseValue:42184,basePx:89.25,cls:"s1",role:"核心打底"},
+  {code:"00981A",name:"主動統一台股增長",short:"00981A",target:20,baseValue:34107,basePx:19.50,cls:"s2",role:"主動引擎，波動較大"},
+  {code:"2330",name:"台積電",short:"台積電",target:30,baseValue:41994,basePx:2120,cls:"s3",role:"單一龍頭"}
+];
+var SAV_KEY="taiwan-savings-v1";
+function savDefault(){
+  var sh={};
+  SAV_ITEMS.forEach(function(it){sh[it.code]=it.baseValue/it.basePx;});
+  return {shares:sh,records:[],edited:{},base981:19.5,base981Date:"2026-12-24"};
+}
+function savSanitize(d){
+  var def=savDefault();
+  if(!d||typeof d!=="object")return def;
+  SAV_ITEMS.forEach(function(it){
+    var v=parseFloat(d.shares&&d.shares[it.code]);
+    if(isFinite(v)&&v>=0)def.shares[it.code]=v;
+  });
+  if(Array.isArray(d.records)){
+    def.records=d.records.filter(function(r){
+      return r&&SAV_ITEMS.some(function(it){return it.code===r.code;})
+        &&(r.side==="buy"||r.side==="sell")
+        &&isFinite(parseFloat(r.shares))&&parseFloat(r.shares)>0
+        &&isFinite(parseFloat(r.price))&&parseFloat(r.price)>0;
+    }).map(function(r){
+      return {id:r.id||Date.now(),date:String(r.date||""),code:r.code,side:r.side,
+        shares:parseFloat(r.shares),price:parseFloat(r.price)};
+    });
+  }
+  if(d.edited&&typeof d.edited==="object")def.edited=d.edited;
+  var b=parseFloat(d.base981);
+  if(isFinite(b)&&b>0)def.base981=b;
+  if(typeof d.base981Date==="string"&&d.base981Date)def.base981Date=d.base981Date;
+  return def;
+}
+function savLoad(){
+  try{
+    var raw=localStorage.getItem(SAV_KEY);
+    return raw?savSanitize(JSON.parse(raw)):savDefault();
+  }catch(e){return savDefault();}
+}
+var SAV=savLoad();
+var SAV_LIVE={quotes:{},fetchedAt:null,error:null,inFlight:false};
+function savSave(){try{localStorage.setItem(SAV_KEY,JSON.stringify(SAV));}catch(e){}}
+function savItem(code){
+  for(var i=0;i<SAV_ITEMS.length;i++)if(SAV_ITEMS[i].code===code)return SAV_ITEMS[i];
+  return null;
+}
+function savPx(code){
+  var q=SAV_LIVE.quotes[code];
+  return (q&&q.price>0)?q.price:savItem(code).basePx;
+}
+function savRows(){
+  var rows=SAV_ITEMS.map(function(it){
+    var q=SAV_LIVE.quotes[it.code]||null;
+    var px=savPx(it.code),shares=SAV.shares[it.code]||0;
+    return {it:it,code:it.code,px:px,shares:shares,value:shares*px,
+      dayPct:q?q.pct:null,isLive:!!q};
+  });
+  var total=rows.reduce(function(a,r){return a+r.value;},0);
+  rows.forEach(function(r){
+    r.total=total;
+    r.ratio=total?r.value/total*100:0;
+    r.dev=r.ratio-r.it.target;
+    r.targetAmt=total*r.it.target/100;
+    r.gap=r.targetAmt-r.value;
+  });
+  return {rows:rows,total:total};
+}
+function savBy(rows,code){
+  for(var i=0;i<rows.length;i++)if(rows[i].code===code)return rows[i];
+  return null;
+}
+function savFmtShares(v){
+  return (Math.round(v*100)/100).toLocaleString(undefined,{maximumFractionDigits:2});
+}
+function savNextCheck(){
+  var d=taipeiToday(),y=d.getFullYear();
+  var cand=[[y,1,1],[y,4,1],[y,7,1],[y,10,1],[y+1,1,1]];
+  for(var i=0;i<cand.length;i++){
+    var c=new Date(cand[i][0],cand[i][1]-1,cand[i][2]);
+    if(c>d)return cand[i][0]+"-"+String(cand[i][1]).padStart(2,"0")+"-01";
+  }
+  return (y+1)+"-01-01";
+}
+function savNewMoney(r){
+  /* 只用新錢補這一檔、其他不賣，要補多少才到目標佔比（總額也變大） */
+  var t=r.it.target/100;
+  if(r.ratio>=r.it.target)return 0;
+  return Math.max(0,(t*r.total-r.value)/(1-t));
+}
+function savStatus(r,rows){
+  var r981=savBy(rows,"00981A");
+  var trigPx=SAV.base981*1.3;
+  if(r.code==="0050"){
+    if(r.ratio<45)return {tag:"不足 · 新錢優先補",cls:"wait",
+      act:"還差約 <b>"+simMoney(r.gap)+" 元</b>到 50%（以目前總額計）。其他兩檔不賣、只用新錢補 0050，要補約 <b>"+simMoney(savNewMoney(r))+" 元</b>才到 50%（因為總額也跟著變大）。在那之前，<b>新錢先全進 0050</b>，981 與台積電先不加。"};
+    if(r.ratio<=55)return {tag:"接近目標",cls:"ok",
+      act:"在目標 50% 附近。新錢依三檔誰低於目標補誰；0050 超過 55% 就停補 0050，改補低於目標的那檔。"};
+    return {tag:"偏多",cls:"wait",
+      act:"高於目標約 <b>"+simMoney(-r.gap)+" 元</b>。新錢改補低於目標的那檔；每季檢查偏離超過 5 個百分點，再考慮賣回 50%。"};
+  }
+  if(r.code==="00981A"){
+    var sell=r.value-r.total*0.2;
+    if(r.ratio>25)return {tag:"警戒 · 已觸發減碼",cls:"hot",
+      act:"佔比已超過 <b>25% 警戒線</b>。照紀律賣約 <b>"+simMoney(sell)+" 元（約 "+savFmtShares(sell/r.px)+" 股）</b>轉買 0050，就回到 20%。不想賣也可以：新錢全補 0050、981 一股不加慢慢稀釋，但<b>每季檢查時仍超過 25% 就要賣</b>，不要一直拖。"};
+    if(r.ratio>20)return {tag:"偏多 · 不加碼",cls:"wait",
+      act:"高於目標 20%，<b>不加碼</b>。漲到佔比超過 25%，或較基準價 "+fmtPrice(SAV.base981)+" 元漲 30% 到 <b>"+fmtPrice(trigPx)+" 元</b>，任一發生就賣回 20% 轉 0050。"};
+    if(r.ratio>=15)return {tag:"接近目標",cls:"ok",
+      act:"在目標 20% 附近。較基準價 "+fmtPrice(SAV.base981)+" 元漲 30% 到 <b>"+fmtPrice(trigPx)+" 元</b>、或佔比超過 25%，就賣回 20% 轉 0050；新錢先補 0050。"};
+    return {tag:"不足",cls:"wait",
+      act:"低於目標約 <b>"+simMoney(r.gap)+" 元</b>。0050 先補到 45% 以上，再補 981 到 20%，不要一次追滿。"};
+  }
+  if(r.ratio>35)return {tag:"已超過停買線",cls:"hot",
+    act:"佔比超過 <b>35% 停買線，台積電停買</b>。超過 35% 的部分約 <b>"+simMoney(r.value-r.total*0.35)+" 元</b>，不用急著賣，新錢補 0050 慢慢稀釋就好。注意 0050 裡面本來就有台積電，實際台積電曝險比表面佔比更高。"};
+  if(r.ratio>30)return {tag:"偏多 · 不加碼",cls:"wait",
+    act:"高於目標 30%，<b>不加碼</b>；漲到佔比超過 35% 就完全停買，新錢全給 0050。"};
+  if(r.ratio>=25)return {tag:"接近目標",cls:"ok",
+    act:"在目標 30% 附近。新錢仍優先補 0050；台積電超過 35% 停買。"};
+  return {tag:"不足",cls:"wait",
+    act:"低於目標約 <b>"+simMoney(r.gap)+" 元</b>。0050 未到 50% 前新錢仍優先 0050，之後再補台積電到 30%。"};
+}
+function savQuoteTime(){
+  var best=null;
+  SAV_ITEMS.forEach(function(it){
+    var q=SAV_LIVE.quotes[it.code];
+    if(q&&q.ts&&(!best||q.ts>best))best=q.ts;
+  });
+  return best?taTaipeiParts(new Date(best*1000)):null;
+}
+function updateSavLiveBar(){
+  var el=document.getElementById("svlivestatus"),dot=document.getElementById("svdot"),
+      btn=document.getElementById("svLiveBtn");
+  if(!el)return;
+  if(btn){btn.disabled=SAV_LIVE.inFlight;
+    btn.textContent=SAV_LIVE.inFlight?"更新中…":"立即更新盤中報價";}
+  var qt=savQuoteTime(),today=taTaipeiParts(new Date()).date;
+  if(SAV_LIVE.inFlight&&!qt){el.innerHTML="盤中即時報價載入中…";return;}
+  if(qt){
+    var fresh=qt.date===today,open=taMarketOpen();
+    if(dot)dot.classList.toggle("live",fresh&&open);
+    var fetched=SAV_LIVE.fetchedAt?taTaipeiParts(SAV_LIVE.fetchedAt).time:"";
+    el.innerHTML=(fresh&&open
+      ?"<b>盤中即時更新中</b>（每 30 秒自動重算佔比）"
+      :(fresh?"<b>目前非盤中</b>，以今日最後成交價計算佔比；下個交易日 09:00 起每 30 秒自動更新"
+             :"<b>目前非交易時段</b>，以最後一個交易日成交價計算佔比；盤中每 30 秒自動更新"))
+      +" · 報價時間 <b class=\"mono\">"+esc(qt.date)+" "+esc(qt.time)+"</b>"
+      +(fetched?" · 本頁抓取 <b class=\"mono\">"+esc(fetched)+"</b>":"")
+      +" · 來源：鉅亨即時報價"
+      +(SAV_LIVE.error?" · <span class=\"warn\">最近一次更新失敗（"+esc(SAV_LIVE.error)+"），顯示上次成功報價</span>":"");
+  }else if(SAV_LIVE.error){
+    if(dot)dot.classList.remove("live");
+    el.innerHTML="<span class=\"warn\"><b>即時報價取得失敗</b>（"+esc(SAV_LIVE.error)
+      +"）</span>，下方先以 2026-12-24 收盤價計算佔比；按「立即更新盤中報價」重試。";
+  }
+}
+function renderSavings(force){
+  var sumEl=document.getElementById("svsum");
+  if(!sumEl)return;
+  var data=savRows(),rows=data.rows,total=data.total;
+  var r0050=savBy(rows,"0050"),r981=savBy(rows,"00981A"),r2330=savBy(rows,"2330");
+  var qt=savQuoteTime();
+  document.getElementById("svstatus").textContent=
+    "目前 "+r0050.ratio.toFixed(1)+"／"+r981.ratio.toFixed(1)+"／"+r2330.ratio.toFixed(1)
+    +" · 目標 50／20／30";
+  sumEl.innerHTML=
+    '<div><div class="k">存股總市值（三檔合計）</div><div class="v mono">'+simMoney(total)+' 元</div>'
+    +'<div class="sub">'+(qt?"依 "+esc(qt.date)+" "+esc(qt.time)+" 報價":"依 2026-12-24 收盤基準價")+'，未扣賣出費稅</div></div>'
+    +'<div><div class="k">0050 目前佔比</div><div class="v mono">'+r0050.ratio.toFixed(1)+'%</div>'
+    +'<div class="sub">目標 50% · '+(r0050.gap>0?"還差約 "+simMoney(r0050.gap)+" 元":"已達標")+'</div></div>'
+    +'<div><div class="k">00981A 目前佔比</div><div class="v mono'+(r981.ratio>25?" up":"")+'">'+r981.ratio.toFixed(1)+'%</div>'
+    +'<div class="sub">目標 20% · 警戒線 25%'+(r981.ratio>25?" · <b>已觸發減碼</b>":"")+'</div></div>'
+    +'<div><div class="k">台積電目前佔比</div><div class="v mono'+(r2330.ratio>35?" up":"")+'">'+r2330.ratio.toFixed(1)+'%</div>'
+    +'<div class="sub">目標 30% · 停買線 35%'+(r2330.ratio>35?" · <b>已超過，停買</b>":"")+'</div></div>';
+  var barnow=document.getElementById("svbarnow");
+  barnow.innerHTML=rows.map(function(r){
+    return '<span class="svseg '+r.it.cls+'" style="width:'+r.ratio.toFixed(2)+'%">'
+      +esc(r.it.short)+" "+r.ratio.toFixed(1)+"%<small>"+simMoney(r.value)+" 元</small></span>";
+  }).join("");
+  barnow.setAttribute("aria-label","存股目前佔比："+rows.map(function(r){
+    return r.it.short+"佔"+r.ratio.toFixed(1)+"趴";}).join("，"));
+  document.getElementById("svbarnowlab").textContent="目前佔比"
+    +(qt?"（"+qt.date+" "+qt.time+" 報價）":"（2026-12-24 收盤基準）");
+  document.getElementById("svbartarget").innerHTML=rows.map(function(r){
+    return '<span class="svseg '+r.it.cls+'" style="width:'+r.it.target+'%">'
+      +esc(r.it.short)+" "+r.it.target+"%</span>";
+  }).join("");
+  var editing=document.activeElement&&document.activeElement.classList
+    &&document.activeElement.classList.contains("svshareinput");
+  if(force||!editing){
+    document.getElementById("svholds").innerHTML=rows.map(function(r,i){
+      var st=savStatus(r,rows);
+      return '<div class="svhold"><span class="rank mono">'+(i+1)+"</span>"
+        +'<span><span class="svdot '+r.it.cls+'"></span><span class="hname">'+esc(r.it.short)
+        +'</span><span class="pcode mono">'
+        +esc(r.it.short===r.code?r.it.name:(r.it.name===r.it.short?r.code:r.code+" · "+r.it.name))
+        +"</span>"
+        +'<span class="hmeta" style="display:block">'+esc(r.it.role)
+        +' · 目標佔比 <b>'+r.it.target+'%</b>（約 '+simMoney(r.targetAmt)+' 元）</span>'
+        +'<span class="ktag '+st.cls+'">'+esc(st.tag)+"</span></span>"
+        +'<span class="hnum hentry"><span class="big mono">'+fmtPrice(r.px)+"</span>"
+        +"<small>"+(r.isLive?"即時／最後成交價":"2026-12-24 收盤基準價")+"（元）"
+        +(r.dayPct===null?"":' · <b class="'+cls(r.dayPct)+'">'+pct(r.dayPct)+"</b>")+"</small>"
+        +'<span class="svshares"><label for="svsh'+r.code+'">'
+        +(SAV.edited[r.code]?"股數":"推估股數")+'</label>'
+        +'<input class="svshareinput" id="svsh'+r.code+'" data-svshares="'+r.code
+        +'" type="number" min="0" step="any" inputmode="decimal" value="'
+        +(Math.round(r.shares*100)/100)+'"></span>'
+        +"<small>"+(SAV.edited[r.code]?"改股數會馬上重算佔比":"依市值反推，請改成實際股數")+"</small></span>"
+        +'<span class="hnum hnow"><span class="big mono">'+simMoney(r.value)+"</span>"
+        +"<small>目前市值（元）</small></span>"
+        +'<span class="hnum hpnl"><span class="big mono">'+r.ratio.toFixed(1)+"%</span>"
+        +"<small>目前佔比 · 目標 "+r.it.target+"% · 偏離 "
+        +'<b class="'+(Math.abs(r.dev)>=5?"warn":"")+'">'
+        +(r.dev>0?"+":"")+r.dev.toFixed(1)+" 個百分點</b></small></span>"
+        +'<span class="svact">'+st.act+"</span></div>";
+    }).join("");
+  }
+  /* 現在結論 */
+  var steps=[];
+  if(r981.ratio>25)steps.push("981 已超過 25% 警戒線：賣約 <b>"+simMoney(r981.value-total*0.2)
+    +" 元</b>轉 0050 回到 20%，或新錢全補 0050 稀釋、季檢仍超標就賣");
+  if(r0050.ratio<45)steps.push("新錢先全補 0050（只用新錢約 <b>"+simMoney(savNewMoney(r0050))+" 元</b>到 50%）");
+  if(r2330.ratio>35)steps.push("台積電超過 35%，<b>停買</b>");
+  if(!steps.length)steps.push("三檔都在目標附近，照常定期定額，每季檢查一次就好");
+  document.getElementById("svnote").innerHTML=
+    "<p><b>現在下一步：</b>"+steps.join("；")+"。</p>"
+    +"<p>佔比只算存股三檔（合計 <b>"+simMoney(total)+" 元</b>），其他個股不列入、照各分頁紀律走；存股的錢不要挪去救個股。</p>";
+  /* 提醒清單 */
+  var trigPx=SAV.base981*1.3,gain981=(r981.px/SAV.base981-1)*100;
+  var trigGain=r981.px>=trigPx,trigRatio=r981.ratio>25;
+  var sell981=r981.value-total*0.2;
+  var items=[];
+  items.push({hot:trigGain||trigRatio,tag:(trigGain||trigRatio)?"已觸發":"未觸發",
+    html:"<b>981 何時減碼：</b>較基準價 "+fmtPrice(SAV.base981)+" 元（"+esc(SAV.base981Date)
+      +"）漲 30% 到 <b>"+fmtPrice(trigPx)+" 元</b>，或佔比超過 <b>25%</b>，任一發生就<b>賣回 20%，賣出的錢轉買 0050</b>（不要花掉、不要追個股）。目前價 "
+      +fmtPrice(r981.px)+" 元（較基準 "+pct(gain981)+"）、佔比 "+r981.ratio.toFixed(1)+"%。"
+      +((trigGain||trigRatio)
+        ?(sell981>0?"<b>已觸發：賣約 "+simMoney(sell981)+" 元（約 "+savFmtShares(sell981/r981.px)+" 股）轉 0050。</b>不想賣就新錢全補 0050 稀釋，季檢仍超過 25% 再賣；賣完後按下方按鈕把基準價改為現價，漲 30% 重新起算。"
+                   :"<b>已觸發漲幅條件，但佔比已在 20% 以下，不用賣</b>；把基準價改為現價，漲 30% 重新起算。")
+        :"還沒觸發，不用動，也不要追加 981。")});
+  items.push({hot:r0050.ratio<45,tag:r0050.ratio<45?"現在就做":"已接近目標",
+    html:"<b>新錢先補 0050：</b>目標 50%，目前 "+r0050.ratio.toFixed(1)+"%。"
+      +(r0050.ratio<50?"還差約 "+simMoney(r0050.gap)+" 元（以目前總額計）；其他不賣、只用新錢補，要補約 <b>"+simMoney(savNewMoney(r0050))+" 元</b>才到 50%。0050 補到 45% 以上後，新錢再依誰低於目標補誰。"
+                       :"已達 50%，新錢改補低於目標的那檔。")});
+  items.push({hot:r2330.ratio>35,tag:r2330.ratio>35?"已觸發停買":"未觸發",
+    html:"<b>台積電停買線 35%：</b>目前 "+r2330.ratio.toFixed(1)+"%（目標 30%）。"
+      +(r2330.ratio>35?"<b>已超過，停買。</b>不用急賣，新錢補 0050 慢慢稀釋；0050 裡面本來就有台積電，實際曝險比表面佔比更高。"
+                       :"還沒超過；0050 未到 50% 前新錢仍優先 0050，台積電漲到超過 35% 就停買。")});
+  items.push({hot:false,tag:"下次 "+savNextCheck(),
+    html:"<b>每季檢查一次就好：</b>1／4／7／10 月初看一次（下次 "+savNextCheck()
+      +" 後第一個交易日），任一檔偏離目標 <b>±5 個百分點</b>以上才調整，平常漲跌不用天天盯。例外：981 超過 25%、台積電超過 35% 不用等季檢，觸發就處理／停買。"});
+  items.push({hot:false,tag:"不要做",
+    html:"<b>不要做的事：</b>981 大漲不要追買（回測裡 981 波動與回撤都比 0050 大，所以目標只給 20%）；大跌時不要賣 0050 去攤平 981 或個股；存股的錢不挪去救策略個股，個股照分頁紀律走。"});
+  items.push({hot:false,tag:"紀錄維護",
+    html:"<b>買賣當天填紀錄：</b>下方填一筆，股數與佔比自動更新；每季檢查順便和券商對一次股數，對不上直接改股數校正。紀錄存在這台裝置的瀏覽器，換手機前先按「匯出備份」。"});
+  document.getElementById("svreminders").innerHTML=items.map(function(x){
+    return '<li'+(x.hot?' class="hot"':"")+'><span class="svtag'+(x.hot?" hot":"")+'">'
+      +esc(x.tag)+"</span>"+x.html+"</li>";
+  }).join("");
+  /* 紀錄列表 */
+  var recs=SAV.records.slice().sort(function(a,b){
+    return String(b.date).localeCompare(String(a.date))||(b.id-a.id);});
+  document.getElementById("svreccount").textContent=
+    recs.length?("共 "+recs.length+" 筆 · 存於本瀏覽器"):"尚無紀錄";
+  document.getElementById("svrecords").innerHTML=recs.length?recs.map(function(r){
+    var it=savItem(r.code);
+    return '<div class="svrec"><span class="rdate mono">'+esc(r.date||"–")+"</span>"
+      +"<span><b>"+(r.side==="buy"?"買進":"賣出")+" "+esc(it.short)+"</b> "
+      +'<span class="mono">'+esc(r.code)+"</span>"
+      +'<span class="rmeta">'+savFmtShares(r.shares)+" 股 × "+fmtPrice(r.price)
+      +" 元 · 目前持有 "+savFmtShares(SAV.shares[r.code]||0)+" 股</span></span>"
+      +'<span class="amt mono '+(r.side==="buy"?"up":"down")+'">'
+      +(r.side==="buy"?"-":"+")+simMoney(r.shares*r.price)+" 元</span>"
+      +'<button class="svdel" type="button" data-svdel="'+r.id+'">刪除</button></div>';
+  }).join(""):'<div class="empty">還沒有買賣紀錄。買了或賣了，在上方填一筆，佔比會自動更新。</div>';
+  var priceInput=document.getElementById("svPrice"),codeSel=document.getElementById("svCode");
+  if(priceInput&&codeSel)priceInput.placeholder="即時價約 "+fmtPrice(savPx(codeSel.value));
+  updateSavLiveBar();
+}
+function fetchSavLive(force){
+  if(SAV_LIVE.inFlight)return Promise.resolve();
+  if(!force&&SAV_LIVE.fetchedAt&&(Date.now()-SAV_LIVE.fetchedAt.getTime())<20000)
+    return Promise.resolve();
+  var list=SAV_ITEMS.map(function(it){return "TWS:"+it.code+":STOCK";});
+  SAV_LIVE.inFlight=true; updateSavLiveBar();
+  return fetchJson("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/"+list.join(","),15000)
+    .then(function(j){
+      if(!j||j.statusCode!==200||!Array.isArray(j.data)||!j.data.length)
+        throw new Error("報價來源回傳異常");
+      var got=0;
+      j.data.forEach(function(d){
+        var code=String(d["200010"]||""),price=num(d["6"]);
+        if(!savItem(code)||price===null||price<=0)return;
+        SAV_LIVE.quotes[code]={price:price,pct:num(d["56"]),ts:num(d["200007"])||null};
+        got++;
+      });
+      if(!got)throw new Error("報價來源無有效價格");
+      SAV_LIVE.fetchedAt=new Date(); SAV_LIVE.error=null;
+    })
+    .catch(function(e){SAV_LIVE.error=(e&&e.message)||String(e);})
+    .then(function(){
+      SAV_LIVE.inFlight=false;
+      renderSavings();
+    });
+}
+function startSavLive(){
+  fetchSavLive(true);
+  setInterval(function(){
+    if(document.hidden)return;
+    if(taMarketOpen())fetchSavLive(false);
+  },30000);
+}
+function initSavings(){
+  var dateEl=document.getElementById("svDate");
+  if(dateEl&&!dateEl.value)dateEl.value=isoDate(taipeiToday());
+  document.getElementById("svLiveBtn").addEventListener("click",function(){fetchSavLive(true);});
+  document.getElementById("svCode").addEventListener("change",function(){renderSavings();});
+  document.getElementById("svholds").addEventListener("change",function(e){
+    var inp=e.target.closest("[data-svshares]");
+    if(!inp)return;
+    var code=inp.dataset.svshares,v=parseFloat(inp.value);
+    if(!isFinite(v)||v<0){toast("股數要填 0 以上的數字");renderSavings(true);return;}
+    SAV.shares[code]=v; SAV.edited[code]=true; savSave(); renderSavings(true);
+    var data=savRows(),r=savBy(data.rows,code);
+    toast(savItem(code).short+" 股數已改為 "+savFmtShares(v)+" 股，目前佔比 "+r.ratio.toFixed(1)+"%");
+  });
+  document.getElementById("svform").addEventListener("submit",function(e){
+    e.preventDefault();
+    var code=document.getElementById("svCode").value;
+    var side=document.getElementById("svSide").value;
+    var shares=parseFloat(document.getElementById("svShares").value);
+    var price=parseFloat(document.getElementById("svPrice").value);
+    var date=document.getElementById("svDate").value||isoDate(taipeiToday());
+    if(!isFinite(shares)||shares<=0){toast("股數要填大於 0 的數字");return;}
+    if(!isFinite(price)||price<=0)price=savPx(code);
+    if(side==="sell"&&shares>(SAV.shares[code]||0)+1e-9){
+      toast("賣出股數超過目前持有 "+savFmtShares(SAV.shares[code]||0)+" 股，先確認股數");return;
+    }
+    SAV.shares[code]=(SAV.shares[code]||0)+(side==="buy"?shares:-shares);
+    SAV.edited[code]=true;
+    SAV.records.push({id:Date.now(),date:date,code:code,side:side,shares:shares,price:price});
+    savSave();
+    document.getElementById("svShares").value="";
+    document.getElementById("svPrice").value="";
+    renderSavings(true);
+    var data=savRows(),r=savBy(data.rows,code);
+    toast("已紀錄"+(side==="buy"?"買進":"賣出")+" "+savItem(code).short+" "
+      +savFmtShares(shares)+" 股，目前佔比 "+r.ratio.toFixed(1)+"%");
+  });
+  document.getElementById("svrecords").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-svdel]");
+    if(!btn)return;
+    var id=String(btn.dataset.svdel),idx=-1;
+    SAV.records.forEach(function(r,i){if(String(r.id)===id)idx=i;});
+    if(idx<0)return;
+    var rec=SAV.records[idx];
+    SAV.shares[rec.code]=Math.max(0,(SAV.shares[rec.code]||0)
+      +(rec.side==="buy"?-rec.shares:rec.shares));
+    SAV.records.splice(idx,1);
+    savSave(); renderSavings(true);
+    toast("已刪除該筆紀錄，股數已倒回");
+  });
+  document.getElementById("svExport").addEventListener("click",function(){
+    var blob=new Blob([JSON.stringify(SAV,null,2)],{type:"application/json;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="savings-backup.json"; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+    toast("已匯出存股備份（股數＋買賣紀錄）");
+  });
+  document.getElementById("svImportFile").addEventListener("change",function(e){
+    var f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      try{
+        SAV=savSanitize(JSON.parse(String(rd.result||"")));
+        savSave(); renderSavings(true);
+        toast("已匯入備份，股數與紀錄已更新");
+      }catch(err){toast("匯入失敗：檔案格式不對");}
+    };
+    rd.readAsText(f);
+    e.target.value="";
+  });
+  document.getElementById("svReset981").addEventListener("click",function(){
+    SAV.base981=savPx("00981A");
+    SAV.base981Date=isoDate(taipeiToday());
+    savSave(); renderSavings(true);
+    toast("981 基準價已改為 "+fmtPrice(SAV.base981)+" 元，漲 30% 到 "
+      +fmtPrice(SAV.base981*1.3)+" 元再減碼");
+  });
+  var resetBtn=document.getElementById("svReset"),resetArm=false,resetTimer=null;
+  resetBtn.addEventListener("click",function(){
+    if(!resetArm){
+      resetArm=true; resetBtn.textContent="確定重設？再按一次（紀錄會清空）";
+      clearTimeout(resetTimer);
+      resetTimer=setTimeout(function(){
+        resetArm=false; resetBtn.textContent="重設回 12/25 快照";
+      },4000);
+      return;
+    }
+    clearTimeout(resetTimer); resetArm=false;
+    resetBtn.textContent="重設回 12/25 快照";
+    SAV=savDefault(); savSave(); renderSavings(true);
+    toast("已重設回 2026-12-25 快照（42,184／34,107／41,994）");
+  });
+  renderSavings(true);
+}
+
+
 render();
 tryFetchData(false);
 startTaLive();
+initSavings();
+startSavLive();
 </script>
 </body>
 </html>
