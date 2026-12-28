@@ -602,7 +602,7 @@ footer a{color:var(--accent);font-weight:700}
   <p class="hint" style="margin-top:12px">分類：自編 XQ 風格細產業，175 個族群、1,831 檔成分股（接近上市櫃普通股全市場），依產品／應用拆分，每檔只歸一族；非 XQ 官方分類，少數多角化公司以主要業務歸類。族群指數由成分股還原權息日線以成交值加權合成，個別股票除權息參考價調整日，指數單日漲跌可能與官方加權漲跌差一點點，明細的官方加權數字為準。</p>
 
   <h2>放到 GitHub Pages，每天收盤自動更新</h2>
-  <p class="hint">GitHub Actions 在盤後（台北 15:30）抓證交所＋櫃買中心收盤、更新歷史檔 <span class="mono">hist.json</span>，再合成每個族群的指數K線寫進 <span class="mono">data.json</span>；頁面開啟時讀它，讀不到就用內建快照（含歷史），不會開天窗。頁首「更新最新收盤」按鈕會向證交所 MI_INDEX 抓最新交易日上市收盤（瀏覽器可直連），並讀每日檔 data.json／hist.json 補上櫃與歷史、重算全頁；櫃買中心網站不開放跨站直連（CORS 只放行證交所網域），每日檔還沒補齊最新日時，先套用上市收盤做「部分更新」（上櫃今日漲跌以 0 計、不列入逆勢），頁首與各分頁會明講上市／上櫃各自的資料日，補齊後再按一次就是完整版。第一次跑會回補約9個月歷史（1,831 檔逐檔抓取，約十餘分鐘），之後每天只補當天。</p>
+  <p class="hint">GitHub Actions 在盤後（台北 15:30）抓證交所＋櫃買中心收盤、更新歷史檔 <span class="mono">hist.json</span>，再合成每個族群的指數K線寫進 <span class="mono">data.json</span>；頁面開啟時讀它，讀不到就用內建快照（含歷史），不會開天窗。開頁時若每日檔資料日落後最近交易日，會自動向證交所 MI_INDEX 抓最新交易日上市收盤（不用按按鈕、不等排程；排程另有17:37／20:37／23:37三段備援，成功後後段因資料日未變自動跳過 commit）；頁首「更新最新收盤」按鈕也可手動再抓一次（瀏覽器可直連），並讀每日檔 data.json／hist.json 補上櫃與歷史、重算全頁；櫃買中心網站不開放跨站直連（CORS 只放行證交所網域），每日檔還沒補齊最新日時，先套用上市收盤做「部分更新」（上櫃今日漲跌以 0 計、不列入逆勢），頁首與各分頁會明講上市／上櫃各自的資料日，補齊後再按一次就是完整版。第一次跑會回補約9個月歷史（1,831 檔逐檔抓取，約十餘分鐘），之後每天只補當天。</p>
   <div class="grid3">
     <div class="note"><h3>部署三步驟</h3>
       <ol>
@@ -622,7 +622,9 @@ footer a{color:var(--accent);font-weight:700}
         <textarea id="yaml" readonly spellcheck="false" aria-label="GitHub Actions workflow 內容">name: 每日收盤更新細產業資料
 on:
   schedule:
-    - cron: "30 7 * * 1-5"   # UTC 07:30 = 台北 15:30，週一至週五
+    - cron: "37 9 * * 1-5"   # UTC 09:37 = 台北 17:37，週一至週五
+    - cron: "37 12 * * 1-5"  # 備援 台北 20:37（已更新則無變動不 commit）
+    - cron: "37 15 * * 1-5"  # 備援 台北 23:37（同上）
   workflow_dispatch:
 permissions:
   contents: write
@@ -3057,9 +3059,21 @@ function updateLatest(){
     })
     .then(function(){setUpdating(false);});
 }
+/* 最近應有收盤的交易日（台北）：平日14:30後算今天、之前算前一平日；
+   已知休市日往前退。未知假日也沒關係——自動更新向證交所查到的
+   最新交易日為準，查到同日就不會重複套用，只在開頁跑一次。 */
+var TW_HOLIDAYS={"2026-12-25":1,"2027-01-01":1};
+function expectedLatestTradingDay(){
+  var d=taipeiToday();
+  if(d.getHours()*60+d.getMinutes()<14*60+30)d.setDate(d.getDate()-1);
+  while(d.getDay()===0||d.getDay()===6||TW_HOLIDAYS[isoDate(d)])
+    d.setDate(d.getDate()-1);
+  return isoDate(d);
+}
 function tryFetchData(manual){
   if(manual)return updateLatest();
-  /* 開頁先讀每日檔（比內建快照新就換上），不自動跑完整更新流程 */
+  /* 開頁先讀每日檔（比內建快照新就換上）；資料日落後最近交易日
+     就自動跑完整更新（證交所直連），不等排程、不用按按鈕。 */
   return fetchDailyFile("data.json",30000)
     .then(function(d){
       if(!d||!d.stocks||!d.date)throw new Error("format");
@@ -3067,11 +3081,21 @@ function tryFetchData(manual){
       applyComplete(d.date,cleanStocks(d.stocks,state.data.stocks),
         d.ghist,"每日檔 data.json",d.sstat||null,"每日檔",
         "每日檔完整版 · "+d.date+" 收盤");
-      setUpdateStatus("目前資料日 <b>"+esc(d.date)+"</b>（每日檔完整版）"
-        +" · 按「更新最新收盤」向證交所查最新交易日並重算全頁。");
+      if(d.date<expectedLatestTradingDay()){
+        setUpdateStatus("每日檔停在 <b>"+esc(d.date)+"</b>，已落後最近交易日 "
+          +esc(expectedLatestTradingDay())+"，開頁自動向證交所抓最新收盤…");
+        return updateLatest();
+      }
+      setUpdateStatus("目前資料日 <b>"+esc(d.date)+"</b>（每日檔完整版，已是最近交易日）"
+        +" · 按「更新最新收盤」可再向證交所查一次並重算全頁。");
     })
     .catch(function(){
-      setUpdateStatus("目前資料日 <b>"+esc(state.data.date)+"</b>（內建快照）"
+      if(state.data.date<expectedLatestTradingDay()){
+        setUpdateStatus("每日檔讀不到、內建快照停在 <b>"+esc(state.data.date)
+          +"</b>，開頁自動向證交所抓最新收盤…");
+        return updateLatest();
+      }
+      setUpdateStatus("目前資料日 <b>"+esc(state.data.date)+"</b>（內建快照，已是最近交易日）"
         +" · 按「更新最新收盤」抓最新收盤並重算全頁。");
     });
 }
