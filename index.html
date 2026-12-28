@@ -1033,7 +1033,7 @@ jobs:
     <div class="simsum" id="tacum" style="border-bottom:0"></div>
     <div class="perfchart" id="tacumchart"></div>
     <p class="def" style="padding-top:2px">權益曲線只連接已知錨點：2020 年初本金 10 萬 → 2026-12-18 App 權益 746,770 元 → 目前權益（盤中即時更新）；中間逐日走勢 App 未提供，連線不代表逐日路徑，橫軸非時間比例。</p>
-    <div class="pickhead"><h3>最新選股（盤中即時 · 共 3 檔）</h3><span id="tacandmeta">掃描日 2026-12-24 · 盤中依即時成交金額重排序 · 單檔 45% 總資產 · 最多 2 檔</span></div>
+    <div class="pickhead"><h3>最新選股（盤中即時 · 共 3 檔）</h3><span id="tacandmeta">掃描日載入中 · 開頁自動依最新成交金額重排序 · 單檔 45% 總資產 · 最多 2 檔</span></div>
     <p class="def" style="padding-bottom:6px"><b>基本面名單每日掃描、盤中只變價格排序：</b>符合 5 條條件的 <b>3 檔</b>名單以 App 2026-12-24 掃描為準（營收／財報每月每季才變，盤中不會新增或剔除）；<b>盤中股價與成交金額即時更新，並依即時成交金額由大到小重新排序</b>，排隊順位跟著變。下方價格／漲跌／成交量／成交金額為即時報價，更新時間標在狀態列。<b>#512 實際口徑：</b>單季營益率 2 季平均（avg2）最新值 &gt; 前 1 季 avg2，此口徑下 App 42 筆完成交易＋2 檔持股＝44/44 全對上。</p>
     <div class="talivebar"><span class="dot" id="talivedot"></span><span class="talivestatus" id="talivestatus" role="status" aria-live="polite">盤中即時報價載入中…</span><button class="talivebtn" id="taLiveBtn" type="button">立即更新盤中報價</button></div>
     <div class="tacand" id="tacandlist"></div>
@@ -1733,6 +1733,33 @@ var TA_CANDS=[
   {code:"3465",name:"進泰電子",mkt:"上櫃",held:false,scanPx:21.85,scanVol:3,scanValue:21.85*3*1000}
 ];
 var TA_LIVE={quotes:{},fetchedAt:null,error:null,inFlight:false};
+/* 開頁自動掃：基本面名單讀既有 turnaround.json（排程產出、落後也沒關係，
+   營收/財報月季才變），成交金額排序與持股損益用開頁抓到的最新收盤/
+   即時報價重排重算，不等17:42排程、不補推。掃描日=最新交易日。 */
+var TA_SCAN={fileDate:"2026-12-24",priceDate:"2026-12-24",revMonth:"2026-11",loaded:false};
+function taScanDate(){
+  var d=state.data&&state.data.date?state.data.date:"";
+  var qt=taLatestQuoteTime();
+  if(qt&&qt.date>d)d=qt.date;
+  return d||TA_SCAN.fileDate;
+}
+function loadTurnaroundFile(){
+  return fetchDailyFile("turnaround.json",20000).then(function(j){
+    if(!j||!Array.isArray(j.v2)||!j.v2.length)throw new Error("format");
+    var held={}; TA_HOLDS.forEach(function(h){held[h.code]=1;});
+    TA_CANDS=j.v2.map(function(x){
+      var st=state.data.stocks?state.data.stocks[x.code]:null;
+      return {code:String(x.code),name:x.name||x.code,
+        mkt:(st&&st.mkt)||"",held:!!held[x.code],
+        scanPx:x.close||0,scanVol:0,scanValue:x.value||0,
+        mom1:x.mom1,mom2:x.mom2,yoy:x.yoy,delta:x.delta};
+    });
+    TA_SCAN={fileDate:j.date||TA_SCAN.fileDate,
+      priceDate:j.price_date||j.date||TA_SCAN.priceDate,
+      revMonth:j.rev_month||TA_SCAN.revMonth,loaded:true};
+    renderTurnaround();
+  }).catch(function(){/* 讀不到就用內建名單，排序仍用最新收盤 */});
+}
 function taTaipeiParts(d){
   try{
     var p={},parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",
@@ -1791,31 +1818,36 @@ function renderTaCands(){
   var box=document.getElementById("tacandlist"); if(!box)return;
   var rows=TA_CANDS.map(function(c){
     var q=taQuote(c.code);
-    return {c:c,q:q,px:q?q.price:c.scanPx,pct:q?q.pct:null,
-      vol:q?q.vol:c.scanVol,value:q?q.value:c.scanValue};
+    var st=state.data.stocks?state.data.stocks[c.code]:null;
+    /* 排序依據：即時成交金額優先；無即時報價用開頁抓到的最新收盤
+       成交金額（state.data），不再用舊掃描值 */
+    if(q)return {c:c,q:q,px:q.price,pct:q.pct,vol:q.vol,value:q.value,src:"即時"};
+    if(st&&st.close>0)return {c:c,q:null,px:st.close,pct:st.pct,
+      vol:null,value:st.value||0,src:"最新收盤"};
+    return {c:c,q:null,px:c.scanPx,pct:null,vol:c.scanVol,
+      value:c.scanValue,src:"掃描值"};
   }).sort(function(a,b){return b.value-a.value;});
   var queue=0;
   box.innerHTML=rows.map(function(r,i){
     var c=r.c,stat,statCls;
     if(c.held){stat="已買進 · 持有中";statCls="bought";}
     else{queue++;stat="倉位滿 · 排隊第 "+queue;statCls="queue";}
-    var meta=r.q
-      ?"即時價 <b class=\"mono\">"+fmtPrice(r.px)+"</b> 元"
-        +(r.pct===null?"":" <b class=\""+cls(r.pct)+"\">"+pct(r.pct)+"</b>")
-        +" · 成交量 "+Math.round(r.vol).toLocaleString()+" 張"
-        +" · 成交金額 <b>"+taFmtValue(r.value)+"</b>（即時排序依據）"
-        +(c.held?" · 已持有中，2027-01-25 出場":"")
-      :"掃描值 "+fmtPrice(r.px)+" 元 · 成交量 "+r.vol.toLocaleString()
-        +" 張 · 成交金額約 "+taFmtValue(r.value)+"（即時報價未取得）"
+    var meta=(r.src==="即時"?"即時價":r.src==="最新收盤"?"最新收盤":"掃描值")
+        +" <b class=\"mono\">"+fmtPrice(r.px)+"</b> 元"
+        +(r.pct===null||r.pct===undefined?"":" <b class=\""+cls(r.pct)+"\">"+pct(r.pct)+"</b>")
+        +(r.vol===null||r.vol===undefined?"":" · 成交量 "+Math.round(r.vol).toLocaleString()+" 張")
+        +" · 成交金額 <b>"+taFmtValue(r.value)+"</b>（"+r.src+"排序依據）"
         +(c.held?" · 已持有中，2027-01-25 出場":"");
-    return '<div class="tacandrow"><span class="scan mono">掃描日<br>2026-12-24</span>'
+    return '<div class="tacandrow"><span class="scan mono">掃描日<br>'+esc(taScanDate())+'</span>'
       +'<span><span class="cn">'+(i+1)+" · "+esc(c.code)+" "+esc(c.name)+'</span>'
       +'<span class="cmeta">'+meta+"</span></span>"
       +'<span class="tastat '+statCls+'">'+stat+"</span></div>";
   }).join("");
   var qt=taLatestQuoteTime(),metaEl=document.getElementById("tacandmeta");
-  if(metaEl)metaEl.textContent="掃描日 2026-12-24 · 盤中依即時成交金額重排序"
-    +(qt?" · 報價 "+qt.date+" "+qt.time:" · 即時報價載入中")
+  if(metaEl)metaEl.textContent="掃描日 "+taScanDate()
+    +" · 開頁自動依最新成交金額重排序"
+    +(qt?" · 報價 "+qt.date+" "+qt.time:"")
+    +" · 基本面名單 "+TA_SCAN.fileDate+"（營收 "+TA_SCAN.revMonth+"）"
     +" · 單檔 45% 總資產 · 最多 2 檔";
 }
 function fetchTaLive(force){
@@ -3593,6 +3625,7 @@ function initSavings(){
 
 render();
 tryFetchData(false);
+loadTurnaroundFile();
 startTaLive();
 initSavings();
 startSavLive();
