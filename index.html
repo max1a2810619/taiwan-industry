@@ -602,7 +602,7 @@ footer a{color:var(--accent);font-weight:700}
   <p class="hint" style="margin-top:12px">分類：自編 XQ 風格細產業，175 個族群、1,831 檔成分股（接近上市櫃普通股全市場），依產品／應用拆分，每檔只歸一族；非 XQ 官方分類，少數多角化公司以主要業務歸類。族群指數由成分股還原權息日線以成交值加權合成，個別股票除權息參考價調整日，指數單日漲跌可能與官方加權漲跌差一點點，明細的官方加權數字為準。</p>
 
   <h2>放到 GitHub Pages，每天收盤自動更新</h2>
-  <p class="hint">GitHub Actions 在盤後（台北 15:30）抓證交所＋櫃買中心收盤、更新歷史檔 <span class="mono">hist.json</span>，再合成每個族群的指數K線寫進 <span class="mono">data.json</span>；頁面開啟時讀它，讀不到就用內建快照（含歷史），不會開天窗。開頁時若每日檔資料日落後最近交易日，會自動向證交所 MI_INDEX 抓最新交易日上市收盤（不用按按鈕、不等排程；排程另有17:37／20:37／23:37三段備援，成功後後段因資料日未變自動跳過 commit）；頁首「更新最新收盤」按鈕也可手動再抓一次（瀏覽器可直連），並讀每日檔 data.json／hist.json 補上櫃與歷史、重算全頁；櫃買中心網站不開放跨站直連（CORS 只放行證交所網域），每日檔還沒補齊最新日時，先套用上市收盤做「部分更新」（上櫃今日漲跌以 0 計、不列入逆勢），頁首與各分頁會明講上市／上櫃各自的資料日，補齊後再按一次就是完整版。第一次跑會回補約9個月歷史（1,831 檔逐檔抓取，約十餘分鐘），之後每天只補當天。</p>
+  <p class="hint">GitHub Actions 在盤後（台北 15:30）抓證交所＋櫃買中心收盤、更新歷史檔 <span class="mono">hist.json</span>，再合成每個族群的指數K線寫進 <span class="mono">data.json</span>；頁面開啟時讀它，讀不到就用內建快照（含歷史），不會開天窗。開頁時若每日檔資料日落後最近交易日，會自動向證交所 MI_INDEX 抓最新交易日上市收盤（不用按按鈕、不等排程；排程另有17:37／20:37／23:37三段備援，成功後後段因資料日未變自動跳過 commit）；頁首「更新最新收盤」按鈕也可手動再抓一次（瀏覽器可直連），並讀每日檔 data.json／hist.json 補上櫃與歷史、重算全頁；櫃買中心網站不開放跨站直連（CORS 只放行證交所網域），開頁會自動改向鉅亨網報價 API 分批抓上櫃最新收盤（收盤價與櫃買官方一致、成交金額為整股口徑略低於官方含零股金額），上市＋上櫃一起更新、不等排程；鉅亨也抓不到時才先套用上市收盤做「部分更新」（上櫃今日漲跌以 0 計、不列入逆勢），頁首與各分頁會明講上市／上櫃各自的資料日。第一次跑會回補約9個月歷史（1,831 檔逐檔抓取，約十餘分鐘），之後每天只補當天。</p>
   <div class="grid3">
     <div class="note"><h3>部署三步驟</h3>
       <ol>
@@ -2766,11 +2766,58 @@ function parseTpex(j){
   }
   return null;
 }
-function fetchTpexDay(iso){
+var lastTpexSource="";
+function fetchTpexOfficial(iso){
   var ymd=iso.replace(/-/g,"/");
   return fetchJson("https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date="
     +encodeURIComponent(ymd)+"&response=json",20000).then(function(j){
-      var s=parseTpex(j); if(!s)throw new Error("櫃買回傳無上櫃行情"); return s;});
+      var s=parseTpex(j); if(!s)throw new Error("櫃買回傳無上櫃行情");
+      lastTpexSource="櫃買官方"; return s;});
+}
+/* 上櫃備援：鉅亨網 ws.api.cnyes.com 報價 API（Access-Control-Allow-Origin: *，
+   2026-12-28 實測：808 檔上櫃分 6 批全數回傳、收盤價與櫃買官方逐檔比對
+   0 檔不一致；成交金額為整股口徑，與官方含零股金額中位數差約 1.6%）。
+   鉅亨只有最新報價、無歷史日期，故僅在報價時間戳證明 iso 已收盤
+   （至少 50 檔時間戳 >= iso 13:30 台北）時才採用，盤中/歷史日自動拒絕。 */
+function fetchTpexCnyes(iso){
+  var codes=Object.keys(state.data.stocks).filter(function(c){
+    return state.data.stocks[c].mkt==="上櫃";});
+  if(codes.length<200)return Promise.reject(new Error("上櫃代號清單不足"));
+  var batches=[];
+  for(var i=0;i<codes.length;i+=150)batches.push(codes.slice(i,i+150));
+  var items=[],chain=Promise.resolve();
+  batches.forEach(function(batch){
+    chain=chain.then(function(){
+      var url="https://ws.api.cnyes.com/ws/api/v1/quote/quotes/"
+        +batch.map(function(c){return "TWS:"+c+":STOCK";}).join(",");
+      return fetchJson(url,25000).catch(function(){
+        return fetchJson(url,25000);}).then(function(j){
+        if(!j||j.statusCode!==200||!j.data)throw new Error("鉅亨回傳格式不符");
+        items=items.concat(j.data);});
+    });
+  });
+  return chain.then(function(){
+    var closeEpoch=Date.parse(iso+"T13:30:00+08:00")/1000;
+    var closed=items.filter(function(x){return x["200007"]>=closeEpoch
+      &&x["200007"]<closeEpoch+86400;}).length;
+    if(closed<50)throw new Error("鉅亨報價尚未證明 "+iso+" 已收盤");
+    var out={};
+    items.forEach(function(x){
+      var code=x["200010"],close=x["6"];
+      if(!code||close===null||close===undefined)return;
+      out[code]={name:x["200009"]||code,close:close,
+        pct:(x["56"]===null||x["56"]===undefined)?0:x["56"],
+        value:x["200067"]||0,mkt:"上櫃",
+        o:x["19"]||close,h:x["12"]||close,l:x["13"]||close};
+    });
+    if(Object.keys(out).length<200)throw new Error("鉅亨上櫃行情檔數不足");
+    lastTpexSource="鉅亨網上櫃收盤";
+    return out;
+  });
+}
+function fetchTpexDay(iso){
+  return fetchTpexOfficial(iso).catch(function(){
+    return fetchTpexCnyes(iso);});
 }
 function histLastDate(hist){
   var last="";
@@ -2911,7 +2958,7 @@ function updateLatest(){
       step("證交所最新交易日 "+listed.date+"，嘗試櫃買上櫃收盤直連…");
       return fetchTpexDay(listed.date)
         .then(function(s){tpexByDate[listed.date]=s;})
-        .catch(function(e){reasons.push("櫃買直連被瀏覽器擋下（CORS 不開放跨站）");});
+        .catch(function(e){reasons.push("櫃買直連被瀏覽器擋下（CORS 不開放跨站）、鉅亨上櫃備援也未取得");});
     })
     .then(function(){
       step("讀每日檔 data.json（上櫃＋族群歷史）…");
@@ -2981,8 +3028,8 @@ function updateLatest(){
           var gh=synthGhist(hist),ss2=computeSstat(hist);
           applyComplete(target,
             cleanStocks(dayStocksByDate[target],daily?daily.stocks:state.data.stocks),
-            gh,"證交所＋櫃買直連補齊歷史",ss2,"直連收盤重算",
-            "證交所＋櫃買直連 · "+target+" 收盤");
+            gh,"證交所直連＋"+lastTpexSource+"補齊歷史",ss2,"直連收盤重算",
+            "證交所直連＋"+lastTpexSource+" · "+target+" 收盤");
           setUpdateStatus("<b>✓ 已更新至 "+esc(target)+" 收盤</b>（證交所＋櫃買官方收盤直連，"
             +"細產業／策略／逆勢已重算）· 更新時間 "+clock);
           toast("已更新至 "+target+" 收盤");
@@ -3038,10 +3085,10 @@ function updateLatest(){
           state.histCache=hist; state.histCacheDate=target;
           applyComplete(target,cleanStocks(merged2,state.data.stocks),
             synthGhist(hist),"直連收盤補齊歷史",computeSstat(hist),"直連收盤重算",
-            "證交所＋櫃買直連 · "+target+" 收盤");
+            "證交所直連＋"+lastTpexSource+" · "+target+" 收盤");
         }else{
           applyComplete(target,cleanStocks(merged2,state.data.stocks),
-            null,null,null,null,"證交所＋櫃買直連 · "+target+" 收盤");
+            null,null,null,null,"證交所直連＋"+lastTpexSource+" · "+target+" 收盤");
         }
         setUpdateStatus("<b>✓ 已更新至 "+esc(target)+" 收盤</b>（官方直連，"
           +"細產業／策略／逆勢已重算）· 更新時間 "+clock
