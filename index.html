@@ -45,7 +45,7 @@ button{min-height:40px;cursor:pointer}
 @media (max-width:640px){.updatebtn{flex:1 1 100%;justify-content:center}.updatestatus{flex:1 1 100%}}
 
 /* tabs */
-.tabbar{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+.tabbar{position:sticky;top:0;z-index:40;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;
   background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:16px;
   box-shadow:0 4px 16px rgba(0,0,0,.08)}
 .tabbtn{min-height:54px;border:0;border-radius:10px;background:transparent;font-size:17px;font-weight:900;
@@ -57,6 +57,7 @@ button{min-height:40px;cursor:pointer}
 .tabpage[hidden]{display:none}
 #page-strategy .signal{margin-top:0}
 #page-turnaround .signal{margin-top:0}
+#page-orig .signal{margin-top:0}
 .tacond{list-style:none;margin:0 16px 12px;padding:0;display:grid;gap:8px}
 .tacond li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);font-size:14px;line-height:1.65}
 .tacond .cid{color:var(--up);font-weight:900;margin-right:8px}
@@ -102,7 +103,7 @@ button{min-height:40px;cursor:pointer}
 .tacandrow{grid-template-columns:1fr auto;padding:11px 12px}.tacandrow .scan{grid-column:1/-1}
 .tarotate{margin-left:12px;margin-right:12px}}
 
-@media (max-width:640px){.tabbar{grid-template-columns:repeat(6,1fr)}.tabbtn{grid-column:span 2;min-height:52px;font-size:15px;padding:6px 2px}.tabbtn small{font-size:10.5px}#tab-turnaround,#tab-savings{grid-column:span 3}}
+@media (max-width:640px){.tabbar{grid-template-columns:repeat(6,1fr)}.tabbtn{grid-column:span 2;min-height:52px;font-size:15px;padding:6px 2px}.tabbtn small{font-size:10.5px}}
 
 
 
@@ -514,7 +515,7 @@ footer a{color:var(--accent);font-weight:700}
 
   <div class="updatebar">
     <button class="updatebtn" id="updateBtn" type="button"><span class="spin" aria-hidden="true">↻</span><span id="updateBtnTxt">更新最新收盤</span></button>
-    <div class="updatestatus" id="updateStatus" role="status" aria-live="polite">目前顯示內建快照，正在讀每日檔…按下按鈕會抓證交所最新交易日收盤，並重算細產業／策略／逆勢／虧轉盈／存股五頁。</div>
+    <div class="updatestatus" id="updateStatus" role="status" aria-live="polite">目前顯示內建快照，正在讀每日檔…按下按鈕會抓證交所最新交易日收盤，並重算細產業／策略／逆勢／虧轉盈／虧轉盈_初代／存股六頁。</div>
   </div>
 
   <div class="tabbar" role="tablist" aria-label="頁面分頁">
@@ -522,6 +523,7 @@ footer a{color:var(--accent);font-weight:700}
     <button class="tabbtn" id="tab-strategy" type="button" role="tab" data-tab="strategy" aria-selected="false" aria-controls="page-strategy">策略選股<small>模擬持股 · 績效 · 示意候選前 5 檔 · 六步規則</small></button>
     <button class="tabbtn" id="tab-contra" type="button" role="tab" data-tab="contra" aria-selected="false" aria-controls="page-contra">逆勢強勢<small>逆勢個股 · 消息面原因 · 抗跌強勢</small></button>
     <button class="tabbtn" id="tab-turnaround" type="button" role="tab" data-tab="turnaround" aria-selected="false" aria-controls="page-turnaround">虧轉盈<small>盤中即時選股 · 持股損益 · 回測明細</small></button>
+    <button class="tabbtn" id="tab-orig" type="button" role="tab" data-tab="orig" aria-selected="false" aria-controls="page-orig">虧轉盈_初代<small>原版選股 · 持股出場 · 累計報酬</small></button>
     <button class="tabbtn" id="tab-savings" type="button" role="tab" data-tab="savings" aria-selected="false" aria-controls="page-savings">存股<small>0050 · 981 · 台積電 佔比與減碼提醒</small></button>
   </div>
 
@@ -1104,6 +1106,58 @@ jobs:
       <div class="bigline">無停損 · 無停利</div>
       <p>持有<b>大於 60 天後的第一個交易日</b>（第 61 天起，遇假日順延）全數賣出，中途不因漲跌提前賣。<b>賣出後倉位空缺，當日掃描候選、依成交金額由大到小補位新股</b>，新持股標買入日、<b>出場日＝持有大於 60 天後的第一個交易日</b>，依此輪替（下一換股：2027-01-11 全達出場補位、2027-01-25 高僑出場補位）。回測加停損／移動停損都變差；風控靠 45% 單檔上限與最多 2 檔，但兩檔同時大跌時回撤可達三成（模型最大回撤 -31.3%），要抱得住。</p></div>
   </div>
+  </div>
+
+
+  <div class="tabpage" id="page-orig" role="tabpanel" aria-labelledby="tab-orig" hidden>
+  <section class="signal tanow" aria-label="虧轉盈初代目前持股與出場、最新選股、累計報酬">
+    <header>
+      <h2>虧轉盈_初代 · 目前持股與出場日 · 最新選股</h2>
+      <span class="sigcount">未平倉 2 檔 · 42 筆完成</span>
+    </header>
+    <p class="def">原版策略（無 YoY）：連續 2 個月營收 <b>MoM 各 &gt;10%</b>、<b>#512</b> 單季營益率 2 季平均 avg2 最新值比前 1 季高出 <b>&gt;0.5 個百分點</b>、<b>#9082</b> 最新一季單季營益率由盈轉虧、股價 &lt;1000 元；候選依成交金額大到小，<b>單檔 45% 總資產、最多同時 2 檔</b>，<b>持有大於 60 天後第一個交易日賣出</b>（第 61 天起、遇假日順延），無停損無停利。</p>
+    <div class="taholdgrid">
+      <div class="taholdcard">
+        <div class="hn">8068 全達<span class="mono">上櫃</span></div>
+        <div class="hmeta2">2026-11-11 買進 <b class="mono">17.20</b> 元 · 約 20,586 股（部位推估）</div>
+        <div class="hmeta2" id="origholdlive8068">即時價載入中…</div>
+        <div class="exit"><div class="k">出場日（持有 &gt;60 天第一個交易日）</div>
+        <div class="xd mono">2027-01-11 <small>週一賣出（第 61 天）</small></div></div>
+      </div>
+      <div class="taholdcard">
+        <div class="hn">6451 訊芯-KY<span class="mono">上市</span></div>
+        <div class="hmeta2">2026-12-14 買進 <b class="mono">195.00</b> 元 · 約 1,541 股（部位推估）</div>
+        <div class="hmeta2" id="origholdlive6451">即時價載入中…</div>
+        <div class="exit"><div class="k">出場日（持有 &gt;60 天第一個交易日）</div>
+        <div class="xd mono">2027-02-15 <small>週一賣出（第 61 天 2/13 週六，順延）</small></div></div>
+      </div>
+    </div>
+    <p class="def" style="padding-bottom:6px"><b>未平倉 2 檔分析：</b>3024 憶聲 2026-10-19 出場後，9 月營收原版候選只剩 8080 泰霖（成交金額約 60 萬、買不滿 45% 跳過）與 8084 巨虹（10/2 起全額交割排除）；2026-11-11 以 10 月營收掃描補位 <b>8068 全達</b>（連 2 月 MoM +83.2%／+16.9%）。5460 同協 2026-12-14 出場當日，以 11 月營收原版唯一候選 <b>6451 訊芯-KY</b>（MoM +11.5%／+21.6%）補位。股數以單檔 45% 總資產與 42 筆明細股數／現金流推估；以 2026-12-30 收盤（全達 12.65、訊芯 198.50）計未實現約 <b class="down">-89,206 元</b>，與 App 截圖 -87.7K 同量級（差約 1.5K 為股數推估誤差），驗證兩檔身分。</p>
+    <div class="pickhead"><h3>累計報酬</h3><span>42 筆完成 · App 截圖錨點</span></div>
+    <p class="def" style="padding-bottom:6px">42 筆完成交易損益合計 <b class="up">+657,619 元</b>（逐筆明細見下方，影片抽幀對帳）；加 2026-12-30 截圖未實現約 -87,700 元，累計約 <b>+569,919 元</b>，本金 10 萬 → 權益約 <b>669,919 元</b>、總報酬約 <b class="up">+569.9%</b>。未平倉為 8068 全達＋6451 訊芯-KY（分析推定，股數為部位推估），累計以截圖錨點為準、持股卡即時重算，不與 v2 的 +646.77% 混算。</p>
+    <div class="simsum" id="origcum" style="border-bottom:0"></div>
+    <div class="pickhead"><h3>最新選股（原版 · 共 <span id="origcandcount">1</span> 檔）</h3><span id="origcandmeta">掃描日載入中 · 開頁自動依最新成交金額重排序</span></div>
+    <p class="def" style="padding-bottom:6px">基本面名單讀每日掃描檔 <span class="mono">turnaround.json</span> 的原版（orig）名單，目前只有 <b>6451 訊芯-KY</b> 一檔（連 2 月 MoM +11.5%／+21.6%，皆 &gt;10%）；價格與成交金額開頁自動更新並重排序。6451 已於 2026-12-14 補位買進持有中；滿檔期間新候選先排隊，等出場空缺才補位。</p>
+    <div class="tacand" id="origcandlist"></div>
+    <p class="disc"><b>現在狀態：滿檔持有。</b>8068 全達（2027-01-11 出場）＋6451 訊芯-KY（2027-02-15 出場）；這是 App 回測持股與選股，不是你的實際帳戶持股。本頁僅供研究參考，不構成投資建議。</p>
+  </section>
+
+  <section class="signal" aria-label="虧轉盈初代選股條件" style="margin-top:16px">
+    <header><h2>選股條件（原版）</h2><span class="sigcount">無 YoY 條件</span></header>
+    <ul class="tacond">
+      <li><span class="cid mono">#512</span>單季營益率 2 季平均（avg2）最新值比前 1 季高出 <b>&gt;0.5 個百分點</b>（App 畫面文字：最近 1 季平均營業利益率比前 2 季都高；實際口徑照逐筆對帳）</li>
+      <li>連續 2 個月營收月 <b>MoM 都增加 10% 以上</b></li>
+      <li><span class="cid mono">#9082</span>最新一季單季營益率<b>由盈轉虧</b>（前一季 &gt;0、最新季 &lt;0）</li>
+      <li>目前股價<b>大於 0 元並小於 1000 元</b></li>
+    </ul>
+    <p class="def">回測設定（截圖）：初始資金 100,000、每倉位 45%、最大持有 60 天、買賣皆當日收盤、手續費 0.1425%、交易稅 0.30%。截圖另顯示最大持倉 10 檔；本頁執行口徑照交代採最多同時 2 檔，兩者不同、已明標。</p>
+  </section>
+
+  <section class="signal" aria-label="虧轉盈初代42筆完成交易明細" style="margin-top:16px">
+    <header><h2>已完成交易明細（42 筆）</h2><span class="sigcount">影片抽幀對帳</span></header>
+    <p class="def">最新在前；報酬含費稅口徑照 App 明細。42 筆損益合計 +657,619 元。</p>
+    <div id="origtrades"></div>
+  </section>
   </div>
 
   <div class="tabpage" id="page-savings" role="tabpanel" aria-labelledby="tab-savings" hidden>
@@ -1764,10 +1818,17 @@ function loadTurnaroundFile(){
         scanPx:x.close||0,scanVol:0,scanValue:x.value||0,
         mom1:x.mom1,mom2:x.mom2,yoy:x.yoy,delta:x.delta};
     });
+    if(Array.isArray(j.orig)&&j.orig.length){
+      ORIG_CANDS=j.orig.map(function(x){
+        var st2=state.data.stocks?state.data.stocks[x.code]:null;
+        return {code:String(x.code),name:x.name||x.code,mkt:(st2&&st2.mkt)||"",
+          scanPx:x.close||0,scanValue:x.value||0,mom1:x.mom1,mom2:x.mom2,delta:x.delta};
+      });
+    }
     TA_SCAN={fileDate:j.date||TA_SCAN.fileDate,
       priceDate:j.price_date||j.date||TA_SCAN.priceDate,
       revMonth:j.rev_month||TA_SCAN.revMonth,loaded:true};
-    renderTurnaround();
+    renderTurnaround(); renderOrig();
   }).catch(function(){/* 讀不到就用內建名單，排序仍用最新收盤 */});
 }
 function taTaipeiParts(d){
@@ -1877,7 +1938,7 @@ function fetchTaLive(force){
   if(!force&&TA_LIVE.fetchedAt&&(Date.now()-TA_LIVE.fetchedAt.getTime())<20000)
     return Promise.resolve();
   var codes={},list=[];
-  TA_CANDS.concat(TA_HOLDS,SIM_BATCH.holds).forEach(function(x){ /* 含 4577 達航科技（6234 高僑已在 TA_HOLDS/TA_CANDS）：不在 data.json 也抓得到最新價，codes 去重 */
+  TA_CANDS.concat(TA_HOLDS,SIM_BATCH.holds,ORIG_CANDS).forEach(function(x){ /* 含 4577 達航科技（6234 高僑已在 TA_HOLDS/TA_CANDS）：不在 data.json 也抓得到最新價，codes 去重 */
     if(!codes[x.code]){codes[x.code]=1;list.push("TWS:"+x.code+":STOCK");}});
   TA_LIVE.inFlight=true; updateTaLiveBar();
   return fetchJson("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/"
@@ -1901,7 +1962,7 @@ function fetchTaLive(force){
     .catch(function(e){TA_LIVE.error=(e&&e.message)||String(e);})
     .then(function(){
       TA_LIVE.inFlight=false;
-      renderTurnaround();
+      renderTurnaround(); renderOrig();
       renderSim(); /* 4577 等模擬持股用剛抓到的最新報價重算損益 */
     });
 }
@@ -2055,6 +2116,68 @@ function renderTurnaround(){
     +tr.slice(0,12).map(trow).join("")
     +'<details style="margin:0"><summary style="padding:6px 16px">展開全部 68 筆買賣明細</summary>'
     +tr.slice(12).map(trow).join("")+"</details>";
+  }
+}
+
+
+/* ===== 虧轉盈_初代（原版，無YoY）：名單讀 turnaround.json orig，
+   42筆明細為2026-12-30影片抽幀對帳；未平倉2檔經時序分析推定為
+   8068全達(2026-11-10買15.65)＋6451訊芯-KY(2026-12-14買195)，
+   股數為45%部位推估，12/30未實現約-89.2K對截圖-87.7K ===== */
+var ORIG_HOLDS=[
+  {code:"8068",name:"全達",entry:"2026-11-10",entryPx:15.65,shares:22764,exit:"2027-01-11",fbPx:12.65},
+  {code:"6451",name:"訊芯-KY",entry:"2026-12-14",entryPx:195.00,shares:1600,exit:"2027-02-15",fbPx:198.50}
+];
+var ORIG_CANDS=[{code:"6451",name:"訊芯-KY",mkt:"上市",scanPx:182.00,scanValue:167560753,mom1:11.5,mom2:21.6,delta:2.43}];
+var ORIG_CUM={initial:100000,realized:657619,unreal:-87700,anchorDate:"2026-12-30"};
+var ORIG_TRADES=[["2020-05-11","2020-07-13","6158","禾昌",23.95,32.1,33.29],["2020-07-10","2020-09-09","2736","富野",15.49,12.99,-16.65],["2020-07-13","2020-09-14","2596","綠意",22.93,21.3,-7.68],["2020-09-09","2020-11-09","2547","日勝生",10.69,10.54,-1.97],["2020-10-12","2020-12-14","6265","方土昶",7.02,6.95,-1.58],["2020-11-10","2021-01-11","5432","新門",18.05,19.4,6.86],["2020-12-14","2021-02-17","1310","台苯",17.8,16.8,-6.18],["2021-05-10","2021-07-12","2008","高興昌",21.3,26.45,23.49],["2021-08-16","2021-10-18","2243","宏旭-KY",13.28,22.8,70.79],["2021-09-10","2021-11-10","2516","新建",5.79,5.64,-3.16],["2022-01-10","2022-03-14","4542","科嶠",30.43,26.7,-12.79],["2022-05-10","2022-07-11","2939","永邑-KY",25.45,34.75,35.8],["2022-07-11","2022-09-12","6225","天瀚",12.9,20.27,56.28],["2022-11-10","2023-01-10","3266","昇陽",11.1,11.85,6.14],["2022-11-15","2023-01-16","6264","富裔",8.32,8.13,-2.86],["2023-01-10","2023-03-13","4744","皇將",25.6,29.8,15.75],["2023-01-16","2023-03-20","3632","研勤",10.5,11.3,7.0],["2023-04-10","2023-06-12","1110","東泥",17.65,18.9,6.47],["2023-04-10","2023-06-12","8089","康全電訊",20.8,18.93,-9.52],["2023-08-10","2023-10-11","1423","利華",32.92,32.92,-0.58],["2023-08-15","2023-10-16","2506","太設",9.11,9.11,-0.58],["2023-10-11","2023-12-11","5531","鄉林",9.88,10.75,8.18],["2023-11-10","2024-01-10","2506","太設",9.11,10.05,9.69],["2024-01-10","2024-03-11","6225","天瀚",11.8,17.55,47.93],["2024-04-10","2024-06-11","4142","國光生",26.55,27.6,3.35],["2024-05-10","2024-07-10","6024","群益期",55.63,53.13,-5.07],["2024-10-11","2024-12-11","2704","國賓",60.5,57.1,-6.18],["2024-11-15","2025-01-15","4303","信立",39.5,40.33,1.52],["2025-01-10","2025-03-12","3379","彬台",39.15,72.1,83.21],["2025-01-15","2025-03-17","8027","鈦昇",80.0,83.1,3.27],["2025-03-12","2025-05-12","4303","信立",57.75,73.17,25.99],["2025-04-01","2025-06-02","3081","聯亞",260.91,254.55,-3.01],["2025-07-10","2025-09-09","1533","車王電",29.5,33.8,13.93],["2025-09-10","2025-11-10","5488","松普",10.05,9.66,-4.45],["2025-09-10","2025-11-10","2236","百達-KY",104.88,84.39,-20.04],["2025-12-10","2026-02-09","4577","達航科技",60.5,59.8,-1.74],["2026-01-12","2026-03-16","3207","耀勝",83.3,68.4,-18.39],["2026-02-09","2026-04-13","4577","達航科技",59.8,140.0,132.94],["2026-05-18","2026-07-20","6654","天正國際",94.0,176.5,86.79],["2026-08-10","2026-10-12","6654","天正國際",175.5,213.5,20.97],["2026-08-17","2026-10-19","3024","憶聲",13.9,13.3,-4.88],["2026-10-12","2026-12-14","5460","同協",20.6,14.5,-30.07]];
+function renderOrig(){
+  var cumEl=document.getElementById("origcum"); if(!cumEl)return;
+  var cum=ORIG_CUM.realized+ORIG_CUM.unreal,eq=ORIG_CUM.initial+cum,ret=cum/ORIG_CUM.initial*100;
+  cumEl.innerHTML=
+    '<div><div class="k">已實現損益（42 筆完成）</div><div class="v mono up">+'+simMoney(ORIG_CUM.realized)+' 元</div><div class="sub">影片明細逐筆對帳合計</div></div>'
+    +'<div><div class="k">未實現損益（未平倉 2 檔）</div><div class="v mono down">'+simMoney(ORIG_CUM.unreal)+' 元</div><div class="sub">2026-12-30 App 截圖 -87.7K；全達＋訊芯推估約 -89.2K 驗證</div></div>'
+    +'<div><div class="k">累計損益（已實現＋未實現）</div><div class="v mono '+cls(cum)+'">+'+simMoney(cum)+' 元</div><div class="sub">截圖錨點估算</div></div>'
+    +'<div><div class="k">總報酬％ / 權益</div><div class="v mono '+cls(ret)+'">約 '+pct(ret)+'</div><div class="sub">本金 10 萬 → 約 <b>'+simMoney(eq)+' 元</b></div></div>';
+  ORIG_HOLDS.forEach(function(h){
+    var el=document.getElementById("origholdlive"+h.code); if(!el)return;
+    var q=taQuote(h.code),st=state.data.stocks?state.data.stocks[h.code]:null;
+    var px=q?q.price:(st&&st.close>0?st.close:h.fbPx);
+    var pnl=h.shares*px-h.shares*h.entryPx*1.001425;
+    var ret=(px/(h.entryPx*1.001425)-1)*100;
+    el.innerHTML=(q?"即時價":"最新價")+" <b class=\"mono\">"+fmtPrice(px)+"</b> 元 · 未實現 <b class=\""+cls(pnl)+"\">"+simMoney(Math.round(pnl))+" 元 ("+pct(ret)+")</b>";
+  });
+  var rows=ORIG_CANDS.map(function(c){
+    var q=taQuote(c.code),st=state.data.stocks?state.data.stocks[c.code]:null;
+    if(q)return {c:c,px:q.price,pct:q.pct,vol:q.vol,value:q.value,src:"即時"};
+    if(st&&st.close>0)return {c:c,px:st.close,pct:st.pct,vol:null,value:st.value||0,src:"最新收盤"};
+    return {c:c,px:c.scanPx,pct:null,vol:null,value:c.scanValue,src:"掃描值"};
+  }).sort(function(a,b){return b.value-a.value;});
+  var cnt=document.getElementById("origcandcount"); if(cnt)cnt.textContent=rows.length;
+  document.getElementById("origcandlist").innerHTML=rows.map(function(r,i){
+    var c=r.c;
+    var meta=(r.src==="即時"?"即時價":r.src==="最新收盤"?"最新收盤":"掃描值")
+      +" <b class=\"mono\">"+fmtPrice(r.px)+"</b> 元"
+      +(r.pct===null||r.pct===undefined?"":" <b class=\""+cls(r.pct)+"\">"+pct(r.pct)+"</b>")
+      +(r.vol===null||r.vol===undefined?"":" · 成交量 "+Math.round(r.vol).toLocaleString()+" 張")
+      +" · 成交金額 <b>"+taFmtValue(r.value)+"</b>（"+r.src+"排序依據）"
+      +(c.mom1!==undefined?" · MoM "+pct(c.mom1)+"／"+pct(c.mom2):"")
+      +(c.delta!==undefined?" · #512 delta +"+Number(c.delta).toFixed(2)+"pp":"");
+    return '<div class="tacandrow"><span class="scan mono">掃描日<br>'+esc(taScanDate())+'</span>'
+      +'<span><span class="cn">'+(i+1)+" · "+esc(c.code)+" "+esc(c.name)+'</span>'
+      +'<span class="cmeta">'+meta+"</span></span>"
+      +'<span class="tastat bought">已買進 · 持有中</span></div>';
+  }).join("");
+  var metaEl=document.getElementById("origcandmeta");
+  if(metaEl)metaEl.textContent="掃描日 "+taScanDate()+" · 開頁自動依最新成交金額重排序 · 基本面名單 "+TA_SCAN.fileDate+"（營收 "+TA_SCAN.revMonth+"）· 單檔 45% · 最多 2 檔";
+  if(!window.__origDone){window.__origDone=true;
+    var tr=ORIG_TRADES.slice().reverse();
+    function orow(t){return '<div class="tatrade"><span><b>'+esc(t[3])+'</b> <span class="mono" style="color:var(--muted)">'+esc(t[2])+'</span><span class="sub2">'+t[0]+" 買 → "+t[1]+' 賣</span></span><span class="num mono tx">'+fmtPrice(t[4])+'<span class="sub2">買進價</span></span><span class="num mono tx">'+fmtPrice(t[5])+'<span class="sub2">賣出價</span></span><span class="num mono '+cls(t[6])+'">'+pct(t[6])+"</span></div>";}
+    document.getElementById("origtrades").innerHTML=
+      '<div class="tatrade head"><span>股票 / 期間</span><span class="num tx">買進價</span><span class="num tx">賣出價</span><span class="num">報酬</span></div>'
+      +tr.slice(0,12).map(orow).join("")
+      +'<details style="margin:0"><summary style="padding:6px 16px">展開全部 42 筆買賣明細</summary>'
+      +tr.slice(12).map(orow).join("")+"</details>";
   }
 }
 
@@ -2631,7 +2754,7 @@ function renderDetail(){
 function render(){
   var list=filtered();
   if(list.length && !list.some(function(g){return g.name===state.sel;})) state.sel=list[0].name;
-  renderSummary(); renderSignal(); renderContra(); renderTurnaround(); renderSavings(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
+  renderSummary(); renderSignal(); renderContra(); renderTurnaround(); renderOrig(); renderSavings(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
 }
 
 function showTab(name,scrollTop){
@@ -2642,9 +2765,10 @@ function showTab(name,scrollTop){
   document.getElementById("page-strategy").hidden=name!=="strategy";
   document.getElementById("page-contra").hidden=name!=="contra";
   document.getElementById("page-turnaround").hidden=name!=="turnaround";
+  document.getElementById("page-orig").hidden=name!=="orig";
   document.getElementById("page-savings").hidden=name!=="savings";
   if(name==="contra")ensureHist();
-  if(name==="turnaround")fetchTaLive(false);
+  if(name==="turnaround"||name==="orig")fetchTaLive(false);
   if(name==="savings")fetchSavLive(false);
   if(scrollTop)window.scrollTo({top:0,behavior:"auto"});
 }
@@ -2707,7 +2831,7 @@ document.addEventListener("click",function(e){
 
 document.querySelector(".tabbar").addEventListener("keydown",function(e){
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
-  var tabs=["industry","strategy","contra","turnaround","savings"];
+  var tabs=["industry","strategy","contra","turnaround","orig","savings"];
   var cur=document.querySelector('[data-tab][aria-selected="true"]');
   var idx=cur?tabs.indexOf(cur.dataset.tab):0;
   var next=tabs[(idx+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];
