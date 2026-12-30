@@ -519,7 +519,7 @@ footer a{color:var(--accent);font-weight:700}
 
   <div class="tabbar" role="tablist" aria-label="頁面分頁">
     <button class="tabbtn" id="tab-industry" type="button" role="tab" data-tab="industry" aria-selected="true" aria-controls="page-industry">細產業<small>熱力圖 · 排行 · 技術分析 · 族群明細</small></button>
-    <button class="tabbtn" id="tab-strategy" type="button" role="tab" data-tab="strategy" aria-selected="false" aria-controls="page-strategy">策略選股<small>模擬持股 · 績效 · 候選前 5 檔 · 六步規則</small></button>
+    <button class="tabbtn" id="tab-strategy" type="button" role="tab" data-tab="strategy" aria-selected="false" aria-controls="page-strategy">策略選股<small>模擬持股 · 績效 · 示意候選前 5 檔 · 六步規則</small></button>
     <button class="tabbtn" id="tab-contra" type="button" role="tab" data-tab="contra" aria-selected="false" aria-controls="page-contra">逆勢強勢<small>逆勢個股 · 消息面原因 · 抗跌強勢</small></button>
     <button class="tabbtn" id="tab-turnaround" type="button" role="tab" data-tab="turnaround" aria-selected="false" aria-controls="page-turnaround">虧轉盈<small>盤中即時選股 · 持股損益 · 回測明細</small></button>
     <button class="tabbtn" id="tab-savings" type="button" role="tab" data-tab="savings" aria-selected="false" aria-controls="page-savings">存股<small>0050 · 981 · 台積電 佔比與減碼提醒</small></button>
@@ -529,7 +529,7 @@ footer a{color:var(--accent);font-weight:700}
   <section class="sum" aria-label="市場摘要">
     <div class="lead">
       <h1 id="headline">細產業強弱</h1>
-      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股與技術分析（K線、均線、MACD、RSI、KD、多空評分）；先選 <b>近1日／近3日／近5日</b>，再選 <b>強弱／資金／齊漲度／技術分</b>，每個指標都有 1/3/5 日排行（例：近3日・資金排行）。選股請切上方<b>「策略選股」分頁</b>：最新策略<b>「突破加權加大版」</b>（回測年化 <b>69.5%</b>）的選股條件、候選股票前 5 檔（代號、股名、收盤、零股股數、入選理由）、進出場停損停利規則都在那一頁；本頁專心看族群強弱與資金流向；盤很爛時哪些<b>個股</b>還逆勢大漲、哪些個股這陣子特別抗跌，切上方<b>「逆勢強勢」分頁</b>（個股清單，族群只當標籤）。</p>
+      <p>把台股拆成 <b id="gcount">–</b> 個細產業族群，看資金今天往哪裡跑、哪一族在領漲或領跌。紅漲綠跌，點任一族群看成分股與技術分析（K線、均線、MACD、RSI、KD、多空評分）；先選 <b>近1日／近3日／近5日</b>，再選 <b>強弱／資金／齊漲度／技術分</b>，每個指標都有 1/3/5 日排行（例：近3日・資金排行）。選股請切上方<b>「策略選股」分頁</b>：最新策略<b>「突破加權加大版」</b>（回測年化 <b>69.5%</b>）的選股條件、示意候選股票前 5 檔（非正式買進名單，正式名單以每月 11 日掃描為準；代號、股名、收盤、示意股數、入選理由）、進出場停損停利規則都在那一頁；本頁專心看族群強弱與資金流向；盤很爛時哪些<b>個股</b>還逆勢大漲、哪些個股這陣子特別抗跌，切上方<b>「逆勢強勢」分頁</b>（個股清單，族群只當標籤）。</p>
       <span class="pill"><span class="dot" id="srcdot"></span><span id="srcstatus">載入中…</span></span>
     </div>
     <div><div class="k">資料日（收盤）</div><div class="v mono" id="sdate">–</div><div class="sub">盤後日線，非即時</div></div>
@@ -863,21 +863,21 @@ jobs:
     <p class="disc">歷史績效是回測複利換算，不是實際帳戶：2020 年初投入 5 萬、每檔投入當時淨值 20%、含手續費／證交稅／滑價 0.1%／邊，至 2026-12-18 約 39.3 倍。年化 69.5%、最大回撤 -27.5%、360 筆、勝率 50.8%。含倖存者偏差、2026 年自編族群分類回測過去的分類偏差，突破加分 0.30 是事後在同一段資料挑的參數，未來績效大概率打折，不要把 196 萬當承諾。現有 69.5% 版回測輸出只有逐年績效、沒有逐月逐筆檔，所以上表是逐年表；上方 12/11 五檔持股取自另一套「齊漲加分進化版」的回測明細（已在持股區標明版本落差），不是 69.5% 版正式掃描名單，本頁也不拿進化版的 +91.36% 冒充 69.5% 版歷史績效。</p>
   </section>
 
-  <section class="signal" id="signalPanel" aria-label="策略訊號：剔除資金流出加突破前高加權">
+  <section class="signal" id="signalPanel" aria-label="策略訊號：示意候選，剔除資金流出加族群指數突破前高加權">
     <header>
-      <h2>策略訊號：候選股票前 5 檔（突破加權加大版）</h2>
+      <h2>策略訊號：示意候選股票前 5 檔（突破加權加大版，非正式買進名單）</h2>
       <span class="sigcount" id="sigcount">計算中…</span>
       <button class="sigtoggle" id="sigtoggle" data-sigtoggle="1" aria-pressed="false">只看突破加分族群</button>
     </header>
-    <p class="def">最新策略<b>「突破加權加大版」</b>：回測年化 <b>69.5%</b>、最大回撤 <b>-27.5%</b>、勝率 <b>50.8%</b>、每年約 <b>51.7 筆</b>（每月約 4～5 檔）。<b>選股條件（全部符合）</b>：營業利益率 2 季平均轉強（單季營益率的 2 季平均，最近值高於前兩個值）、連 2 月營收 MoM 各成長 &gt;10%、最新月營收 YoY &gt;10%、股價 ≤1,000 元、20 日均成交金額 ≥3,000 萬元，並<b>剔除族群資金明顯流出</b>者（近5日量能 &lt; 20日均量 0.8 倍，<b>且</b>近5日成交值占比 &lt; 前5日的 0.9 倍，兩個同時成立才算流出）。<b>排序</b>：近20日漲幅（以小數計）＋突破加分——突破<b>近120日高 +2% 以上加 0.30</b>、突破<b>前60日高加 0.15</b>——取前 5 檔。訊號是<b>避開流出、突破加大加分</b>，不是追資金流入族群。</p>
-    <div class="pickhead"><h3>今日示意候選（前 5 檔，不是目前持股）</h3><span id="pickdate">計算中…</span></div>
+    <p class="def"><b>先講清楚：下方前 5 檔是示意候選、不是正式買進名單</b>——本頁排序用的是<b>族群</b>近20日漲幅＋<b>族群指數</b>突破加分，代表股只是族群內成交值最大者，基本面條件未在本頁驗證；<b>正式名單以每月 11 日（與財報截止日次日）完整掃描為準</b>。最新策略<b>「突破加權加大版」</b>：回測年化 <b>69.5%</b>、最大回撤 <b>-27.5%</b>、勝率 <b>50.8%</b>、每年約 <b>51.7 筆</b>（每月約 4～5 檔）。<b>選股條件（全部符合）</b>：營業利益率 2 季平均轉強（單季營益率的 2 季平均，最近值高於前兩個值）、連 2 月營收 MoM 各成長 &gt;10%、最新月營收 YoY &gt;10%、股價 ≤1,000 元、20 日均成交金額 ≥3,000 萬元，並<b>剔除族群資金明顯流出</b>者（近5日量能 &lt; 20日均量 0.8 倍，<b>且</b>近5日成交值占比 &lt; 前5日的 0.9 倍，兩個同時成立才算流出）。<b>本頁示意排序</b>：<b>族群</b>近20日漲幅（以小數計）＋突破加分——<b>族群指數</b>突破<b>近120日高 +2% 以上加 0.30</b>、<b>族群指數</b>突破<b>前60日高加 0.15</b>（是族群指數突破、不是個股突破）——取前 5 檔。訊號是<b>避開流出、突破加大加分</b>，不是追資金流入族群。</p>
+    <div class="pickhead"><h3>今日示意候選（前 5 檔，不是目前持股、不是正式買進名單）</h3><span id="pickdate">計算中…</span></div>
     <div class="picknote" id="picknote"></div>
     <div id="picklist"></div>
-    <p class="pickrules"><b>怎麼買賣（5 檔都一樣）：</b>進場＝每月 <b>11 日</b>與<b>財報截止日次日</b>掃描、<b>隔日開盤</b>買進；部位＝<b>複利版：每檔＝當時本金 20%</b>，本金隨績效滾動（2020 年 5 萬起照回測滾到 2026 年 12 月推估約 196.5 萬，每檔約 39.3 萬元零股，股數已算在每檔右邊；現在才投入 5 萬的話，第一批每檔 1 萬，之後依淨值調整、不是固定 1 萬）；出場＝抱滿 <b>15 個交易日全賣</b>；<b>停損不設、停利不設</b>（回測加了都變差，原因見下方第 5、6 步）。點任一檔會切到「細產業」分頁看它的族群明細。</p>
+    <p class="pickrules"><b>示意股數只是尺度換算、不要照這 5 檔直接買；正式名單每月 11 日掃描後才照下面規則進場。</b><b>怎麼買賣（正式名單 5 檔都一樣）：</b>進場＝每月 <b>11 日</b>與<b>財報截止日次日</b>掃描、<b>隔日開盤</b>買進；部位＝<b>複利版：每檔＝當時本金 20%</b>，本金隨績效滾動（2020 年 5 萬起照回測滾到 2026 年 12 月推估約 196.5 萬，每檔約 39.3 萬元零股，股數已算在每檔右邊；現在才投入 5 萬的話，第一批每檔 1 萬，之後依淨值調整、不是固定 1 萬）；出場＝抱滿 <b>15 個交易日全賣</b>；<b>停損不設、停利不設</b>（回測加了都變差，原因見下方第 5、6 步）。點任一檔會切到「細產業」分頁看它的族群明細。</p>
     <div class="grouplabel">族群訊號明細（突破加分族群）</div>
     <div id="signallist"></div>
     <div class="nearline" id="signalout"></div>
-    <p class="disc">族群訊號是選股濾網，不是買賣建議：個股仍須先符合下方選股條件，族群加分只影響排序、資金流出只負責剔除。突破近120日高以目前 120 個交易日歷史計算（前119日最高價）。</p>
+    <p class="disc">族群訊號是選股濾網，不是買賣建議：個股仍須先符合下方選股條件，族群加分只影響排序、資金流出只負責剔除。突破近120日高指的是<b>族群指數突破</b>（非個股突破），以族群指數目前 120 個交易日歷史計算（前119日最高價）。</p>
   </section>
 
   <h2>進場、出場、停損、停利怎麼做</h2>
@@ -893,7 +893,7 @@ jobs:
       </ul>
       <p style="margin-top:8px">五條同時成立、且族群資金未明顯流出（第 2 步），才進候選名單。</p></div>
     <div class="scard"><div class="step">第 2 步 · 族群濾網（看本頁訊號）</div><h3>剔除流出、突破加分</h3>
-      <p>候選股查它屬哪個細產業：<b>族群在上方「資金流出警示」清單裡的，直接剔除</b>；剩下的依<b>排序分＝近20日漲幅（小數）＋突破加分</b>排序（突破120日高 +2% 以上<b>加 0.30</b>、突破60日高<b>加 0.15</b>），<b>取前 5 檔</b>。例：近20日漲 12% 又突破120日高，排序分＝0.12＋0.30＝0.42。</p></div>
+      <p>候選股查它屬哪個細產業：<b>族群在上方「資金流出警示」清單裡的，直接剔除</b>；剩下的依<b>排序分＝近20日漲幅（小數）＋突破加分</b>排序（族群指數突破120日高 +2% 以上<b>加 0.30</b>、族群指數突破60日高<b>加 0.15</b>，是族群指數突破、不是個股突破），<b>取前 5 檔</b>。例：近20日漲 12% 又族群指數突破120日高，排序分＝0.12＋0.30＝0.42。</p></div>
     <div class="scard"><div class="step">第 3 步 · 進場</div><h3>每月 11 日與財報截止日次日掃描，隔日開盤買</h3>
       <div class="bigline">單檔 20% · 零股 · 最多 5 檔</div>
       <p>每月 <b>11 日</b>（月營收公布後）與<b>財報截止日次日</b>掃描（遇假日順延），<b>隔日開盤</b>進場，不等拉回、不追盤中。<b>複利版部位：每檔＝當時本金 20%</b>，賺了本金變大、每檔金額跟著變大，虧了自動縮小。零股股數＝（當時本金×20%）÷ 股價無條件捨去。例：2020 年 5 萬起照回測複利滾到 2026 年 12 月推估本金約 196.5 萬，每檔約 39.3 萬元；若現在才投入 5 萬，第一批每檔 1 萬元（股價 250 元買 40 股），之後不再固定 1 萬、改依當時淨值 20% 調整。回測用的就是複利口徑，固定每檔 1 萬會讓獲利閒置、拖累總報酬，所以採用複利版。候選不足 5 檔就只買有的，剩下的錢放著，不要硬湊。</p></div>
@@ -944,9 +944,9 @@ jobs:
     <div><div class="k">近20日跌盤日</div><div class="v mono" id="contraDownDays">–</div><div class="sub" id="contraDownSub">–</div></div>
   </section>
 
-  <section class="signal" aria-label="今日逆勢大漲個股">
-    <header><h2>一、今日逆勢大漲個股前 20</h2><span class="sigcount" id="contraStockCount">計算中…</span></header>
-    <p class="def">盤爛還能大漲的<b>個股</b>：今日漲幅 <b>≥ +5%</b>、成交值 <b>≥ 5,000 萬元</b>，漲幅 &gt; +10.5% 的異常漲幅不列入，依漲幅排序（同為漲停看族群齊漲度與成交值）取前 20。每檔附<b>消息面原因</b>（新聞／11月營收，分<b>營收實／題材／無明顯消息</b>三類，<b>2026-12-22 查證</b>；不在查證前20檔清單內的標「消息面未查證」並附新聞搜尋連結，不拿價量推論冒充消息）、領先大盤幅度、近5／20日、20MA乖離、量能與進出防守價；族群只當標籤。消息面是 2026-12-22 查證快照，若上方資料日不是 12/22，請以查證日期為準、點新聞連結看最新。點股名切到「細產業」分頁看族群明細。</p>
+  <section class="signal" id="contraTodaySection" aria-label="今日逆勢大漲個股">
+    <header><h2 id="contraTodayTitle">一、今日逆勢大漲個股前 20</h2><span class="sigcount" id="contraStockCount">計算中…</span></header>
+    <p class="def"><span id="contraTodayDefLead">盤爛還能大漲的<b>個股</b></span>：今日漲幅 <b>≥ +5%</b>、成交值 <b>≥ 5,000 萬元</b>，漲幅 &gt; +10.5% 的異常漲幅不列入，依漲幅排序（同為漲停看族群齊漲度與成交值）取前 20。每檔附<b>消息面原因</b>（新聞／11月營收，分<b>營收實／題材／無明顯消息</b>三類，<b>2026-12-22 查證</b>；不在查證前20檔清單內的標「消息面未查證」並附新聞搜尋連結，不拿價量推論冒充消息）、領先大盤幅度、近5／20日、20MA乖離、量能與進出防守價；族群只當標籤。消息面是 2026-12-22 查證快照，若上方資料日不是 12/22，請以查證日期為準、點新聞連結看最新。點股名切到「細產業」分頁看族群明細。</p>
     <div class="picknote">
       <p><b>2026-12-22 消息面主線：</b>PQC／資安（凌網、偉康、關貿）、網通寬頻（瑞昱、中磊、智易、康全）、AI光通訊（達發）是當天資金主軸，大盤跌 853 點還能逆勢多半靠這三條線。</p>
       <p><span class="ok">營收最實：</span>達發（11月營收 YoY +58.6%）、瑞昱（+55.2% 創高）、千附精密（+38.0% 同期新高）、中磊（+55.0%）、佳能、關貿（雙增逾三成）、詠昇（+44.9%）、東典光電（+79.4%）。<span class="no">無明顯消息／基本面弱：</span>精誠金融（營收雙衰）、東捷資訊（族群帶動）、康全電訊（無利多）、益登（舊題材）——這幾檔逆勢最沒支撐，追價風險最高。</p>
@@ -1561,13 +1561,15 @@ function breakLabel(s){
 function breakBadge(g){
   var s=g.signal,out="";
   if(!s)return "";
-  if(s.bonus===0.30)out+='<span class="badge">突破120日高 '+pct(s.break120Pct)+' · 加0.30</span>';
-  else if(s.bonus===0.15)out+='<span class="badge b60">突破60日高 '+pct(s.break60Pct)+' · 加0.15</span>';
+  if(s.bonus===0.30)out+='<span class="badge">族群指數突破120日高 '+pct(s.break120Pct)+' · 加0.30</span>';
+  else if(s.bonus===0.15)out+='<span class="badge b60">族群指數突破60日高 '+pct(s.break60Pct)+' · 加0.15</span>';
   if(s.outflow)out+='<span class="badge out">資金流出 · 剔除</span>';
   return out;
 }
 /* 模擬持股：2026-12-11 齊漲加分進化版回測明細前5檔（非69.5%突破加權加大版正式掃描），12-14 開盤進場、抱15個交易日。
-   現價跟著頁面收盤資料更新；4577 不在本頁成分股分類內，補櫃買官方 2026-12-23 收盤並標日期。
+   現價跟著頁面收盤資料更新；4577 不在本頁成分股分類內、data.json 無此檔，
+   開頁鉅亨抓價清單（fetchTaLive）含模擬持股，取得最新報價就重算損益，
+   抓不到才用櫃買官方 2026-12-23 收盤 83.5 元備援並標日期。
    損益%含回測費稅滑價估算（淨值係數 0.99218，由 12-18 逐筆淨損益反推）。 */
 var SIM_BATCH={scan:"2026-12-11",entry:"2026-12-14",exit:"2027-01-06",
   nextScan:"2027-01-11",nextEntry:"2027-01-12",startCapital:50000,costFactor:0.99218,
@@ -1602,19 +1604,27 @@ function renderSim(){
   var capitalBefore=simCompoundCapital(),per=capitalBefore*0.2;
   var rows=SIM_BATCH.holds.map(function(h){
     var s=state.data.stocks?state.data.stocks[h.code]:null;
-    var px,pxDate,src;
-    if(s&&s.close>0&&!(h.code==="4577"&&s.close===h.fbPx&&state.data.date!==h.fbDate)){
+    var q=(typeof TA_LIVE!=="undefined"&&TA_LIVE.quotes)?TA_LIVE.quotes[h.code]:null;
+    var qParts=(q&&q.price>0&&q.ts&&typeof taTaipeiParts==="function")
+      ?taTaipeiParts(new Date(q.ts*1000)):null;
+    var px,pxDate,src,pxLabel="收盤";
+    /* 4577 不在成分股/data.json：開頁鉅亨抓價取得、且不舊於頁面收盤日
+       （無頁面價時不舊於備援日）才用最新報價重算；抓不到保留備援並標日期。 */
+    if(qParts&&qParts.date>=((s&&s.close>0)?state.data.date:h.fbDate)){
+      px=q.price; pxDate=qParts.date; pxLabel=qParts.time+" 最新報價";
+      src="鉅亨最新報價（開頁抓價）";
+    }else if(s&&s.close>0&&!(h.code==="4577"&&s.close===h.fbPx&&state.data.date!==h.fbDate)){
       px=s.close;
       pxDate=(state.partial&&h.mkt==="上櫃")?state.partial.otc:state.data.date;
       src="頁面收盤資料";
     }else{
       px=h.fbPx; pxDate=h.fbDate;
-      src=h.code==="4577"?"櫃買官方收盤（本頁成分股未含此檔）":"內建快照";
+      src=h.code==="4577"?"備援：櫃買官方收盤（本頁成分股未含此檔，鉅亨抓價未取得）":"內建快照";
     }
     var gross=(px/h.entryPx-1)*100;
     var net=((px/h.entryPx)*SIM_BATCH.costFactor-1)*100;
     var shares=Math.floor(per/h.entryPx);
-    return {h:h,px:px,pxDate:pxDate,src:src,gross:gross,net:net,shares:shares,
+    return {h:h,px:px,pxDate:pxDate,pxLabel:pxLabel,src:src,gross:gross,net:net,shares:shares,
       pnl:per*net/100};
   });
   var asOf=rows.reduce(function(a,r){return r.pxDate>a?r.pxDate:a;},state.data.date);
@@ -1637,7 +1647,7 @@ function renderSim(){
     +"（逐年績效至 12/18 推估、無逐月淨值，金額為推估尺度、不是實際帳戶；歷史曲線屬 69.5% 版、名單屬進化版，版本落差如上）。"
     +"如果照這份明細在 <b>"+SIM_BATCH.entry+" 開盤</b>每檔買<b>約 "+simMoney(per)+" 元零股</b>（推估本金 20%），"
     +"抱滿 <b>15 個交易日</b>、不設停損停利，預計 <b>"+SIM_BATCH.exit+" 收盤出場</b>"
-    +"（已扣 12/25、1/1 休市）。現價跟著頁面收盤資料走，按頁首「更新最新收盤」會同步重算損益；"
+    +"（已扣 12/25、1/1 休市）。現價跟著頁面收盤資料走，4577 等模擬持股另以開頁鉅亨最新報價重算（抓不到用備援價並標日期），按頁首「更新最新收盤」會同步重算損益；"
     +"損益%含手續費、證交稅與滑價估算。"
     +(stale.length?" <b>注意：目前有 "+stale.length+" 檔現價日期落後，績效是混合日期估算，更新收盤補齊後再看。</b>":"");
   document.getElementById("simsum").innerHTML=
@@ -1662,7 +1672,7 @@ function renderSim(){
       +'<span class="hnum hentry"><span class="big mono">'+fmtPrice(h.entryPx)+'</span>'
       +'<small>買進價 · '+SIM_BATCH.entry+' 開盤</small></span>'
       +'<span class="hnum hnow"><span class="big mono">'+fmtPrice(r.px)+'</span>'
-      +'<small>現價 · '+esc(r.pxDate)+' 收盤</small><small>'+esc(r.src)+"</small></span>"
+      +'<small>現價 · '+esc(r.pxDate)+' '+esc(r.pxLabel||"收盤")+'</small><small>'+esc(r.src)+"</small></span>"
       +'<span class="hnum hpnl"><span class="big mono '+cls(r.net)+'">'+pct(r.net)+'</span>'
       +'<small>估計損益 <b class="'+cls(r.pnl)+'">'+(r.pnl>=0?"+":"")+simMoney(r.pnl)+' 元</b>（以投入約 '+simMoney(per)+' 元計）</small>'
       +'<small>未扣費稅漲跌 '+pct(r.gross)+"</small></span></div>";
@@ -1676,7 +1686,7 @@ function renderSim(){
     +SIM_BATCH.nextScan+" 新掃描完成後，這裡的持股清單要換成新一批才會變，並會標明該批是哪一版策略的名單。"
     +(stale.length?" 目前有 "+stale.length+" 檔現價日期落後（"+stale.map(function(r){return esc(r.h.code)+" "+esc(r.pxDate);}).join("、")
       +"），損益是混合日期估算，按「更新最新收盤」補齊後再看。":"")
-    +" 4577 達航科技不在本頁 175 族成分股分類內，現價以櫃買官方收盤補上並逐檔標日期。</p>";
+    +" 4577 達航科技不在本頁 175 族成分股分類內，開頁已加入鉅亨抓價清單以最新報價重算損益並標報價日期時間；抓不到時才用備援收盤價並逐檔標日期。</p>";
   /* 歷史累積：逐年報酬複利，淨值對數尺度 */
   var eq=SIM_BATCH.startCapital,pts=[{label:"2020年初",eq:eq,ret:null}];
   SIM_YEARLY.forEach(function(y){eq*=1+y[1]/100;pts.push({label:y[0],eq:eq,ret:y[1]});});
@@ -1855,7 +1865,7 @@ function fetchTaLive(force){
   if(!force&&TA_LIVE.fetchedAt&&(Date.now()-TA_LIVE.fetchedAt.getTime())<20000)
     return Promise.resolve();
   var codes={},list=[];
-  TA_CANDS.concat(TA_HOLDS).forEach(function(x){
+  TA_CANDS.concat(TA_HOLDS,SIM_BATCH.holds).forEach(function(x){ /* 含 4577 達航科技（6234 高僑已在 TA_HOLDS/TA_CANDS）：不在 data.json 也抓得到最新價，codes 去重 */
     if(!codes[x.code]){codes[x.code]=1;list.push("TWS:"+x.code+":STOCK");}});
   TA_LIVE.inFlight=true; updateTaLiveBar();
   return fetchJson("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/"
@@ -1879,6 +1889,7 @@ function fetchTaLive(force){
     .then(function(){
       TA_LIVE.inFlight=false;
       renderTurnaround();
+      renderSim(); /* 4577 等模擬持股用剛抓到的最新報價重算損益 */
     });
 }
 function startTaLive(){
@@ -2065,17 +2076,17 @@ function renderPicks(){
     var g=x.g,m=x.rep,s=g.signal;
     var per=simPerAmount(),shares=Math.floor(per/m.close),amt=shares*m.close;
     var bonusTxt=s.bonus===0.30
-      ?"突破120日高 <b class=\"up\">"+pct(s.break120Pct)+"</b>，加 <b>0.30</b>"
+      ?"族群指數突破120日高（非個股突破） <b class=\"up\">"+pct(s.break120Pct)+"</b>，加 <b>0.30</b>"
       :(s.bonus===0.15
-        ?"突破60日高 <b class=\"up\">"+pct(s.break60Pct)+"</b>，加 <b>0.15</b>"
-        :"未突破前高（距120日高 "+pct(s.break120Pct)+"），不加分，靠動能補位");
-    var reason="入選理由："+bonusTxt
+        ?"族群指數突破60日高（非個股突破） <b class=\"up\">"+pct(s.break60Pct)+"</b>，加 <b>0.15</b>"
+        :"族群指數未突破前高（距120日高 "+pct(s.break120Pct)+"），不加分，靠動能補位");
+    var reason="示意入選理由："+bonusTxt
       +"；資金未流出（量能 "+(s.volRatio==null?"–":s.volRatio.toFixed(2))+" 倍、成交值占比 "
       +(s.shareRatio==null?"–":s.shareRatio.toFixed(2))+" 倍，未同時跌破 0.8／0.9 警戒線）"
       +"；排序分 <b>"+x.score.toFixed(4)+"</b>（族群近20日 "+pct(g.ret20)+"＝小數 "+(g.ret20/100).toFixed(4)+"＋突破加分 "+s.bonus.toFixed(2)+"）"
       +"；族群內成交值最大且當日上漲的代表股。";
     return '<button class="pick'+(state.sel===g.name?" sel":"")+'" data-sig="'+esc(g.name)
-      +'" data-pick="'+esc(m.code)+'" aria-label="候選第'+(i+1)+'檔 '+esc(m.code+" "+m.name)+'，點看族群明細">'
+      +'" data-pick="'+esc(m.code)+'" aria-label="示意候選第'+(i+1)+'檔 '+esc(m.code+" "+m.name)+'，點看族群明細">'
       +'<span class="rank mono">'+(i+1)+"</span>"
       +'<span><span class="pname">'+esc(m.name)+'</span><span class="pcode mono">'+esc(m.code)
       +(m.mkt?" · "+esc(m.mkt):"")+"</span>"
@@ -2086,13 +2097,13 @@ function renderPicks(){
       +"<small>成交值 "+yi(m.value)+"</small></span>"
       +'<span class="pnum pshares"><span class="big mono">'
       +(shares>0?shares.toLocaleString()+" 股":"買不到1股")+"</span>"
-      +"<small>建議零股（當時本金20%約"+simMoney(per)+"元÷股價，複利推估）</small>"
+      +"<small>示意零股股數（非正式買進建議；當時本金20%約"+simMoney(per)+"元÷股價，複利推估）</small>"
       +"<small>"+(shares>0?"實際投入約 "+Math.round(amt).toLocaleString()+" 元"
         :"股價超過單檔預算，買不到1股，跳過不硬湊")+"</small></span>"
       +'<span class="preason">'+reason+"</span>"
       +'<span class="prule">進場：<b>每月11日與財報截止日次日掃描、隔日開盤</b> · 出場：<b>抱15個交易日全賣</b> · 停損：<b>不設</b> · 停利：<b>不設</b></span>'
       +"</button>";
-  }).join(""):'<div class="empty">目前資料不足，算不出候選股票清單。</div>';
+  }).join(""):'<div class="empty">目前資料不足，算不出示意候選股票清單。</div>';
 }
 function renderSignal(){
   renderSim();
@@ -2358,15 +2369,29 @@ function renderContra(){
   var sm=state.sstat&&state.sstat.mkt?state.sstat.mkt:null;
   var mkt5=sm?sm.r5:null;
   var weak=mkt1<=-0.5||down>up;
+  var strong=mkt1>0.5; /* 強勢日門檻：大盤代理（成交值加權）> +0.5% 時，漲≥5% 清單是相對強勢、不是逆勢，標題與說明同步切換；跌盤/弱盤維持逆勢 */
   document.getElementById("contraDate").textContent="資料日 "+state.data.date+" 收盤"+partialNote()
     +(state.sstat?" · 個股統計截至 "+state.sstat.date+"（"+(state.sstatSrc||"內建快照")+"）":"")
     +" · 盤後日線，非即時";
-  document.getElementById("contraHead").textContent=weak
-    ?"今日盤面偏弱，逆勢個股看這裡":"今日盤面不弱，以下是相對強勢個股";
+  document.getElementById("contraHead").textContent=strong
+    ?"今日大盤強勢，相對強勢個股看這裡"
+    :(weak?"今日盤面偏弱，逆勢個股看這裡":"今日盤面不弱，以下是相對強勢個股");
   document.getElementById("contraLead").innerHTML="大盤代理（全成分股成交值加權）今日 <b class=\""+cls(mkt1)+"\">"+pct(mkt1)+"</b>，"
-    +"上漲 "+up+" 家、下跌 "+down+" 家。"+(weak
-      ?"下面兩份都是<b>個股清單</b>：今日逆勢大漲的個股、這陣子跌盤日特別抗跌的個股，附<b>消息面原因</b>（新聞／11月營收，2026-12-22 查證，分營收實／題材／無明顯消息）與進出防守；族群只當標籤看齊漲度。"
-      :"今天不算爛盤，下面改列相對大盤領先最多的強勢個股；等盤面轉弱時，同一套篩選會自動挑出逆勢個股。");
+    +"上漲 "+up+" 家、下跌 "+down+" 家。"+(strong
+      ?"今天是<b>大盤強勢日</b>（大盤代理 &gt; +0.5%），下面第一份清單是漲幅 ≥5% 的<b>相對強勢個股</b>、<b>不是逆勢</b>；第二份仍是跌盤日抗跌個股。消息面仍是 <b>2026-12-22 查證快照</b>，清單外標未查證，不假裝已更新；族群只當標籤看齊漲度。"
+      :(weak
+        ?"下面兩份都是<b>個股清單</b>：今日逆勢大漲的個股、這陣子跌盤日特別抗跌的個股，附<b>消息面原因</b>（新聞／11月營收，2026-12-22 查證，分營收實／題材／無明顯消息）與進出防守；族群只當標籤看齊漲度。"
+        :"今天不算爛盤，下面改列相對大盤領先最多的強勢個股；等盤面轉弱時，同一套篩選會自動挑出逆勢個股。"));
+  var ctTitle=document.getElementById("contraTodayTitle");
+  if(ctTitle)ctTitle.textContent=strong
+    ?"一、今日相對強勢個股前 20（大盤強勢日，非逆勢）"
+    :"一、今日逆勢大漲個股前 20";
+  var ctLead=document.getElementById("contraTodayDefLead");
+  if(ctLead)ctLead.innerHTML=strong
+    ?"大盤強勢日（大盤代理 &gt; +0.5%）還能大漲的<b>相對強勢個股</b>，不是逆勢"
+    :"盤爛還能大漲的<b>個股</b>";
+  var ctSec=document.getElementById("contraTodaySection");
+  if(ctSec)ctSec.setAttribute("aria-label",strong?"今日相對強勢個股":"今日逆勢大漲個股");
   var e1=document.getElementById("contraMkt1");
   e1.textContent=pct(mkt1); e1.className="v mono "+cls(mkt1);
   document.getElementById("contraBreadth").textContent=up+" / "+down;
@@ -2384,13 +2409,14 @@ function renderContra(){
       ||(b.m.value-a.m.value);})
     .slice(0,20);
   document.getElementById("contraStockCount").textContent="前 "+stocks.length
-    +" 檔 · 漲 ≥5% 且成交值 ≥5,000萬 · 資料日 "+state.data.date;
+    +" 檔 · 漲 ≥5% 且成交值 ≥5,000萬"+(strong?" · 相對強勢（大盤代理 > +0.5%）":"")
+    +" · 資料日 "+state.data.date;
   document.getElementById("contraStocks").innerHTML=stocks.length
     ?stocks.map(function(x,i){
       var m=x.m,act=stockAction(m,x.g,x.st);
       var head=m.pct>=9.5
         ?"接近漲停收盤，領先大盤代理 "+(m.pct-mkt1).toFixed(1)+"pp，買盤強但明日開高追價風險最大"
-        :"逆勢大漲領先大盤代理 "+(m.pct-mkt1).toFixed(1)+"pp，成交值 "+yi(m.value)+"，流動性足夠零股進出";
+        :(strong?"相對強勢領先大盤代理 ":"逆勢大漲領先大盤代理 ")+(m.pct-mkt1).toFixed(1)+"pp，成交值 "+yi(m.value)+"，流動性足夠零股進出";
       var big='<span class="big mono">'+pct(m.pct)+"</span><small>領先大盤 "
         +(m.pct-mkt1>0?"+":"")+(m.pct-mkt1).toFixed(1)+"pp<br>收盤 "+fmtPrice(m.close)+"</small>";
       var extra=m.pct>=9.5?'<span class="ktag hot">接近漲停</span>'
@@ -2399,7 +2425,8 @@ function renderContra(){
       return stockRow(x,i+1,big,stockMeta(m,x.st),
         stockReason(m,x.g,x.st,head),act,extra);
     }).join("")
-    :'<div class="empty">今日沒有漲 ≥5% 且成交值 ≥5,000 萬的逆勢個股：盤弱時寧可空手等，不硬挑。</div>';
+    :'<div class="empty">今日沒有漲 ≥5% 且成交值 ≥5,000 萬的'+(strong?"相對強勢":"逆勢")+'個股'
+      +(strong?"。":"：盤弱時寧可空手等，不硬挑。")+'</div>';
   /* 二、跌盤日抗跌／逆勢個股 */
   var win=state.cwin||20;
   document.querySelectorAll("[data-cwin]").forEach(function(b){
