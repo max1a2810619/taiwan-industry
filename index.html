@@ -1791,6 +1791,16 @@ function taFmtValue(v){
   return Math.round(v).toLocaleString()+" 元";
 }
 function taQuote(code){return TA_LIVE.quotes[code]||null;}
+/* 漲幅一律用現價÷昨收重算，不直接抄鉅亨欄位56：2026-12-30 檢查發現
+   6451/3465 現價正確但56給出舊的近漲停漲幅（+9.94%/+9.87%，實際
+   +1.53%/-0.96%），誤標漲停排隊。昨收(21)缺失才退用漲跌(11)反推，
+   兩者都缺才用56。 */
+function quotePct(price,prev,change,fallback){
+  if(price>0&&prev>0)return Math.round((price-prev)/prev*10000)/100;
+  if(price>0&&change!==null&&change!==undefined&&price-change>0)
+    return Math.round(change/(price-change)*10000)/100;
+  return (fallback===undefined?null:fallback);
+}
 function taLatestQuoteTime(){
   var best=null;
   Object.keys(TA_LIVE.quotes).forEach(function(c){
@@ -1841,7 +1851,9 @@ function renderTaCands(){
   box.innerHTML=rows.map(function(r,i){
     var c=r.c,stat,statCls;
     if(c.held){stat="已買進 · 持有中";statCls="bought";}
-    else{queue++;stat="倉位滿 · 排隊第 "+queue;statCls="queue";}
+    else{queue++;stat="倉位滿 · 排隊第 "+queue
+      +((r.pct!==null&&r.pct!==undefined&&r.pct>=9.5)?" · 接近漲停":"");
+      statCls="queue";}
     var meta=(r.src==="即時"?"即時價":r.src==="最新收盤"?"最新收盤":"掃描值")
         +" <b class=\"mono\">"+fmtPrice(r.px)+"</b> 元"
         +(r.pct===null||r.pct===undefined?"":" <b class=\""+cls(r.pct)+"\">"+pct(r.pct)+"</b>")
@@ -1877,7 +1889,8 @@ function fetchTaLive(force){
       j.data.forEach(function(d){
         var code=String(d["200010"]||""),price=num(d["6"]);
         if(!code||price===null||price<=0)return;
-        TA_LIVE.quotes[code]={price:price,change:num(d["11"]),pct:num(d["56"]),
+        TA_LIVE.quotes[code]={price:price,change:num(d["11"]),
+          pct:quotePct(price,num(d["21"]),num(d["11"]),num(d["56"])),
           vol:num(d["200013"])||0,value:num(d["200067"])||0,
           ts:num(d["200007"])||null,prev:num(d["21"])};
         got++;
@@ -2865,7 +2878,8 @@ function fetchTpexCnyes(iso){
       var code=x["200010"],close=x["6"];
       if(!code||close===null||close===undefined)return;
       out[code]={name:x["200009"]||code,close:close,
-        pct:(x["56"]===null||x["56"]===undefined)?0:x["56"],
+        pct:quotePct(close,num(x["21"]),num(x["11"]),
+          (x["56"]===null||x["56"]===undefined)?0:x["56"]),
         value:x["200067"]||0,mkt:"上櫃",
         o:x["19"]||close,h:x["12"]||close,l:x["13"]||close};
     });
@@ -3533,7 +3547,7 @@ function fetchSavLive(force){
       j.data.forEach(function(d){
         var code=String(d["200010"]||""),price=num(d["6"]);
         if(!savItem(code)||price===null||price<=0)return;
-        SAV_LIVE.quotes[code]={price:price,pct:num(d["56"]),ts:num(d["200007"])||null};
+        SAV_LIVE.quotes[code]={price:price,pct:quotePct(price,num(d["21"]),num(d["11"]),num(d["56"])),ts:num(d["200007"])||null};
         got++;
       });
       if(!got)throw new Error("報價來源無有效價格");
