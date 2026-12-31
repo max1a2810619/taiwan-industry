@@ -515,7 +515,7 @@ footer a{color:var(--accent);font-weight:700}
 
   <div class="updatebar">
     <button class="updatebtn" id="updateBtn" type="button"><span class="spin" aria-hidden="true">↻</span><span id="updateBtnTxt">更新最新收盤</span></button>
-    <div class="updatestatus" id="updateStatus" role="status" aria-live="polite">目前顯示內建快照，正在讀每日檔…按下按鈕會抓證交所最新交易日收盤，並重算細產業／策略／逆勢／虧轉盈／虧轉盈_初代／存股六頁。</div>
+    <div class="updatestatus" id="updateStatus" role="status" aria-live="polite">目前顯示內建快照，正在讀每日檔…按下按鈕會抓證交所最新交易日收盤，並重算細產業／策略／逆勢／虧轉盈／虧轉盈_初代／強勢族群／存股七頁。</div>
   </div>
 
   <div class="tabbar" role="tablist" aria-label="頁面分頁">
@@ -524,6 +524,7 @@ footer a{color:var(--accent);font-weight:700}
     <button class="tabbtn" id="tab-contra" type="button" role="tab" data-tab="contra" aria-selected="false" aria-controls="page-contra">逆勢強勢<small>逆勢個股 · 消息面原因 · 抗跌強勢</small></button>
     <button class="tabbtn" id="tab-turnaround" type="button" role="tab" data-tab="turnaround" aria-selected="false" aria-controls="page-turnaround">虧轉盈<small>盤中即時選股 · 持股損益 · 回測明細</small></button>
     <button class="tabbtn" id="tab-orig" type="button" role="tab" data-tab="orig" aria-selected="false" aria-controls="page-orig">虧轉盈_初代<small>原版選股 · 持股出場 · 累計報酬</small></button>
+    <button class="tabbtn" id="tab-sectorswing" type="button" role="tab" data-tab="sectorswing" aria-selected="false" aria-controls="page-sectorswing">強勢族群<small>3族群×3檔 · 龍頭+2 · 中波段輪動</small></button>
     <button class="tabbtn" id="tab-savings" type="button" role="tab" data-tab="savings" aria-selected="false" aria-controls="page-savings">存股<small>0050 · 981 · 台積電 佔比與減碼提醒</small></button>
   </div>
 
@@ -1157,6 +1158,63 @@ jobs:
     <header><h2>已完成交易明細（42 筆）</h2><span class="sigcount">影片抽幀對帳</span></header>
     <p class="def">最新在前；報酬含費稅口徑照 App 明細。42 筆損益合計 +657,619 元。</p>
     <div id="origtrades"></div>
+  </section>
+  </div>
+
+  <div class="tabpage" id="page-sectorswing" role="tabpanel" aria-labelledby="tab-sectorswing" hidden>
+  <section class="signal tanow" aria-label="強勢族群中波段目前名單">
+    <header>
+      <h2>強勢族群 · 中波段（3 族群 × 3 檔）</h2>
+      <span class="sigcount">掃描日 2026-12-18 · 共 8 檔</span>
+    </header>
+    <p class="def">每週掃描 167 個細產業（成分 ≥3 檔），以<b>族群近 20 日報酬贏大盤幅度（RS20）</b>排名，取前 3 族群；每族群買 3 檔：<b>龍頭＝近 20 日均成交金額最大者</b>，另外 2 檔以「個股近 20 日漲幅排名＋最新月營收 MoM/YoY 排名」各半挑選。個股須近 20 日均成交金額 ≥3,000 萬、股價 ≤1,000 元，所以本期矽智財IP 只有 2 檔合格、共 8 檔（最多 9 檔）。每檔約總資金 1/9（5 萬約每檔 5,500 元零股）。</p>
+    <div class="pickhead"><h3>目前名單（2026-12-18 收盤掃描）</h3><span>營收為 2026-11 月</span></div>
+    <div class="tacand">
+      <div class="tacandrow"><span class="scan">軟體-企業應用<br>RS20 +59.2pp · 族群20日 +75.3%</span><span><span class="cn">6614 資拓宏宇 ★龍頭</span><span class="cmeta">收盤 78.10 · 20日均成交 7.2億 · 個股20日 +91.9% · 營收 MoM +167.0%／YoY +189.8%</span></span></div>
+      <div class="tacandrow"><span class="scan">軟體-企業應用</span><span><span class="cn">6874 倍力</span><span class="cmeta">收盤 85.50 · 20日均成交 0.6億 · 個股20日 +43.7% · 營收 MoM +71.1%／YoY -11.3%</span></span></div>
+      <div class="tacandrow"><span class="scan">軟體-企業應用</span><span><span class="cn">8272 全景軟體</span><span class="cmeta">收盤 166.00 · 20日均成交 1.3億 · 個股20日 +100.2% · 營收 MoM +24.7%／YoY -3.2%</span></span></div>
+      <div class="tacandrow"><span class="scan">矽智財IP<br>RS20 +58.8pp · 族群20日 +75.0%</span><span><span class="cn">6533 晶心科 ★龍頭</span><span class="cmeta">收盤 244.50 · 20日均成交 4.3億 · 個股20日 +26.0% · 營收 MoM -11.3%／YoY +60.5%</span></span></div>
+      <div class="tacandrow"><span class="scan">矽智財IP</span><span><span class="cn">6643 M31</span><span class="cmeta">收盤 333.00 · 20日均成交 1.3億 · 個股20日 +6.6% · 營收 MoM -26.7%／YoY -15.3%</span></span></div>
+      <div class="tacandrow"><span class="scan">網路安全設備<br>RS20 +58.6pp · 族群20日 +74.7%</span><span><span class="cn">7765 中華資安 ★龍頭</span><span class="cmeta">收盤 516.00 · 20日均成交 42.9億 · 個股20日 +75.2% · 營收 MoM +21.5%／YoY +30.0%</span></span></div>
+      <div class="tacandrow"><span class="scan">網路安全設備</span><span><span class="cn">7714 創泓科技</span><span class="cmeta">收盤 214.00 · 20日均成交 3.7億 · 個股20日 +76.9% · 營收 MoM +20.4%／YoY +64.3%</span></span></div>
+      <div class="tacandrow"><span class="scan">網路安全設備</span><span><span class="cn">6690 安碁資訊</span><span class="cmeta">收盤 333.00 · 20日均成交 8.5億 · 個股20日 +78.1% · 營收 MoM +39.0%／YoY +25.8%</span></span></div>
+    </div>
+    <p class="disc"><b>警告：本期三族群近 20 日都已漲約 75%，是追強勢末段、不是低檔進場。</b>名單為 2026-12-18 掃描快照，不會自己更新；每週重掃後換名單。進場照規則是掃描隔日開盤，漲停開盤買不到就跳過、不追價。本頁僅供研究參考，不構成投資建議。</p>
+  </section>
+
+  <section class="signal" aria-label="強勢族群進出場規則" style="margin-top:16px">
+    <header><h2>進出場規則（不能死抱）</h2><span class="sigcount">平均抱約 26 個交易日</span></header>
+    <ul class="tacond">
+      <li><b>進場：</b>每週掃描一次，RS20 前 3 族群（且 RS20 須 &gt;0），每族群龍頭＋另外 2 檔，最多 9 檔、每檔約 1/9 資金，隔日開盤買；漲停開盤跳過。</li>
+      <li><b>出場（族群轉弱）：</b>至少抱 20 個交易日；之後每週掃描時，<b>族群 RS20 排名掉出前 5</b> 就隔日開盤賣出換新族群。抱滿 60 個交易日強制賣出。</li>
+      <li><b>不用跌破 20MA／移動停利／固定停損：</b>回測全部比族群轉弱出場差（洗盤出場、錯過主升段），數字見下方。</li>
+      <li><b>大盤濾網不用：</b>大盤跌破 60MA 不買新倉，疊加後績效反而變差；靠族群相對強弱本身避險，2022 年回測 -17.8%。</li>
+    </ul>
+  </section>
+
+  <section class="signal" aria-label="強勢族群回測績效" style="margin-top:16px">
+    <header><h2>回測績效（2021-01-04～2026-12-18）</h2><span class="sigcount">含費稅＋滑價 0.1%/邊</span></header>
+    <p class="def">航運大行情那年起算，1,783 檔、167 族群，訊號收盤確認、隔日開盤進出，漲停開盤視為買不到。<b>年化 +48.1%、最大回撤 -46.9%、勝率 47.8%、每年約 83 筆、平均抱 25.9 天、每筆平均 +5.4%</b>；5 萬本金複利月均約 1,665 元（回測曲線、非實際帳戶，實盤打五折看）。逐年：2021 +145.6%、2022 -17.8%、2023 +54.8%、2024 +34.2%、2025 +43.2%、2026 +72.7%（至 12/18）。前半 2021–2023 年化 +46.6%、後半 2024–2026 +50.0%。</p>
+    <p class="def"><b>誠實提醒：換掃描星期幾，年化在 +30%～+50% 之間跳</b>（中位數約 +48%），時點運氣成分不小；回撤近五成，5 萬要能忍帳面剩約 2.7 萬。含倖存者偏差與族群分類偏差，牛市段不可外推。</p>
+    <div class="pickhead"><h3>有買到過的強勢族群（代表交易）</h3><span>含費稅</span></div>
+    <ul class="tacond">
+      <li><b>貨櫃航運 2021：</b>2615 萬海 5/13 買、抱 45 天 <b>+256.7%</b>；2603 長榮 +38.8%、2609 陽明 +25.8%（抱 25 天出場，避開後段崩跌）</li>
+      <li><b>記憶體 2025：</b>2408 南亞科 9/24 買、抱 40 天 <b>+89.9%</b>；2344 華邦電 +62.9%</li>
+      <li><b>載板ABF 2026：</b>8046 南電 +36.7%、3037 欣興 ★龍頭 +33.0%、3189 景碩 +30.2%（2/5 買、抱 25 天）</li>
+      <li><b>被動 2026：</b>3026 禾伸堂 +48.4%、3090 日電貿 +19.8%；但 6173 信昌電 6/22 追進、抱 25 天 <b>-46.3%</b>——被動後段崩跌這套也躲不掉，只能靠抱期紀律截斷</li>
+      <li><b>光通訊：</b>3234 光環 +25.0%（2026/8）、4979 華星光 +13.6%；3363 上詮兩次 -23%／-31%</li>
+      <li><b>玻纖／CCL：</b>8358 金居 +146.7%、1815 富喬 +47.1%（2025/7）；2383 台光電 +23.1%（2025/5）</li>
+      <li><b>資安：</b>回測期間未曾買進（2026/12 才進前 3），本期名單第一次出現</li>
+    </ul>
+    <div class="pickhead"><h3>出場規則比較（同選股、只換出場）</h3><span>年化／回撤</span></div>
+    <ul class="tacond">
+      <li><b>族群掉出前 5 賣（採用）：+48.1%／-46.9%</b></li>
+      <li>族群掉出前 3 就賣：+42.9%／-49.3%；掉出前 10 才賣：+48.2%／-41.3%（但換星期掃描中位數掉到 +39.5%，不穩）</li>
+      <li>跌破 20MA 賣：約 +41%～+45%／約 -37%～-43%（回撤小一點、年化低、交易多三成）</li>
+      <li>移動停利 -15%：約 +30%～+38%，最差；固定停損 -12%：約 +26%～+36%</li>
+      <li>抱太短（至少 5～10 天就輪動）：+26%～+38%，換手成本吃掉；抱太久（至少 30 天）：+36%～+40%，族群死了還抱著</li>
+    </ul>
+    <p class="def">選股法比較：族群只看 RS20 最好；RS60、突破 120 日高、齊漲＋量能、營收廣度當族群分數全部更差（年化 +5%～+32%）。族群內另外 2 檔：漲幅＋營收混合（採用）優於只看成交金額、只看營收；純營收前 3 檔（不保證龍頭）年化更高但不符合「要有龍頭」。</p>
   </section>
   </div>
 
@@ -2766,6 +2824,7 @@ function showTab(name,scrollTop){
   document.getElementById("page-contra").hidden=name!=="contra";
   document.getElementById("page-turnaround").hidden=name!=="turnaround";
   document.getElementById("page-orig").hidden=name!=="orig";
+  document.getElementById("page-sectorswing").hidden=name!=="sectorswing";
   document.getElementById("page-savings").hidden=name!=="savings";
   if(name==="contra")ensureHist();
   if(name==="turnaround"||name==="orig")fetchTaLive(false);
@@ -2831,7 +2890,7 @@ document.addEventListener("click",function(e){
 
 document.querySelector(".tabbar").addEventListener("keydown",function(e){
   if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
-  var tabs=["industry","strategy","contra","turnaround","orig","savings"];
+  var tabs=["industry","strategy","contra","turnaround","orig","sectorswing","savings"];
   var cur=document.querySelector('[data-tab][aria-selected="true"]');
   var idx=cur?tabs.indexOf(cur.dataset.tab):0;
   var next=tabs[(idx+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];
