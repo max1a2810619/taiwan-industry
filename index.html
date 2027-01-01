@@ -1182,6 +1182,24 @@ jobs:
     <p class="disc"><b>警告：本期三族群近 20 日都已漲約 75%，是追強勢末段、不是低檔進場。</b>名單為 2026-12-18 掃描快照，不會自己更新；每週重掃後換名單。進場照規則是掃描隔日開盤，漲停開盤買不到就跳過、不追價。本頁僅供研究參考，不構成投資建議。</p>
   </section>
 
+
+  <section class="signal" aria-label="強勢族群目前未實現損益" style="margin-top:16px">
+    <header><h2>目前未實現損益（本期名單模擬）</h2><span class="sigcount" id="ssstatus">載入中…</span></header>
+    <p class="def">照規則模擬：<b>2026-12-18 收盤掃描、隔一個交易日 2026-12-21 開盤買進</b>，每檔約總資金 1/9，以<b>本金 10 萬元</b>計每檔約 11,111 元零股。<b>6245 立端 12/21 漲停開盤（154 元、昨收 140 元），照規則買不到就跳過、不追價</b>，該檔 1/9 資金留現金，所以實際買進 7 檔。現價開頁用鉅亨最新報價／頁面最新收盤重算（抓不到用 2026-12-31 收盤備援並標日期）；損益含手續費、證交稅與滑價估算。這是名單模擬、不是實際帳戶持股，出場條件（至少抱 20 天後跌破 20MA／族群掉出前 5／RS 跌破 +4pp）尚未逐日檢查。</p>
+    <div class="simsum" id="sssum"></div>
+    <div id="ssholds"></div>
+    <p class="disc" id="ssnote"></p>
+  </section>
+
+  <section class="signal" aria-label="強勢族群權益曲線與月度回報" style="margin-top:16px">
+    <header><h2>權益曲線</h2><span class="sigcount">2021-01-04～2026-12-18 · 10 萬起</span></header>
+    <p class="def">回測引擎每日淨值（週取樣繪圖），含費稅＋滑價 0.1%/邊：10 萬（100K）滾到約 <b>222.3 萬（2,223K）</b>，年化 +68.4%、最大回撤 -39.0%。回測曲線、非實際帳戶，實盤打五折看。</p>
+    <svg class="chart" viewBox="0 0 720 340" role="img" aria-label="權益曲線，2021年1月4日10萬元起，2026年12月18日約2223K"><line x1="56" x2="706" y1="304.0" y2="304.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="48" y="308.0" font-size="12" text-anchor="end" fill="var(--muted)">0K</text><line x1="56" x2="706" y1="246.8" y2="246.8" stroke="var(--line)" stroke-dasharray="4 4"/><text x="48" y="250.8" font-size="12" text-anchor="end" fill="var(--muted)">500K</text><line x1="56" x2="706" y1="189.6" y2="189.6" stroke="var(--line)" stroke-dasharray="4 4"/><text x="48" y="193.6" font-size="12" text-anchor="end" fill="var(--muted)">1000K</text><line x1="56" x2="706" y1="132.4" y2="132.4" stroke="var(--line)" stroke-dasharray="4 4"/><text x="48" y="136.4" font-size="12" text-anchor="end" fill="var(--muted)">1500K</text><line x1="56" x2="706" y1="75.2" y2="75.2" stroke="var(--line)" stroke-dasharray="4 4"/><text x="48" y="79.2" font-size="12" text-anchor="end" fill="var(--muted)">2000K</text><line x1="56" x2="706" y1="18.0" y2="18.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="48" y="22.0" font-size="12" text-anchor="end" fill="var(--muted)">2500K</text><polygon fill="rgba(47,123,255,.18)" points="56,304.0 56.0,292.6 58.1,292.8 60.2,293.0 62.4,293.2 64.5,293.3 66.6,293.0 68.7,291.6 70.9,291.7 73.0,291.0 75.1,290.5 77.2,288.7 79.4,287.3 81.5,286.6 83.6,284.5 85.7,285.0 87.9,285.4 90.0,284.7 92.1,284.6 94.2,287.1 96.4,285.5 98.5,283.7 100.6,283.2 102.7,282.3 104.9,278.3 107.0,275.2 109.1,272.3 111.2,272.7 113.4,274.1 115.5,274.1 117.6,275.6 119.7,275.4 121.8,277.9 124.0,277.9 126.1,277.2 128.2,277.6 130.3,276.5 132.5,276.2 134.6,275.3 136.7,275.5 138.8,274.8 141.0,274.4 143.1,272.9 145.2,271.6 147.3,271.3 149.5,266.8 151.6,267.4 153.7,269.0 155.8,268.1 158.0,266.7 160.1,266.7 162.2,266.0 164.3,267.8 166.5,268.6 168.6,271.4 170.7,271.2 172.8,272.6 175.0,271.4 177.1,272.6 179.2,273.3 181.3,272.1 183.5,271.2 185.6,270.3 187.7,268.2 189.8,268.5 191.9,267.8 194.1,267.9 196.2,268.0 198.3,269.6 200.4,270.6 202.6,272.3 204.7,269.2 206.8,268.4 208.9,267.7 211.1,267.2 213.2,269.0 215.3,270.1 217.4,270.9 219.6,271.8 221.7,271.2 223.8,269.8 225.9,268.6 228.1,268.6 230.2,269.7 232.3,268.0 234.4,267.1 236.6,268.7 238.7,271.1 240.8,271.7 242.9,273.1 245.1,274.0 247.2,272.8 249.3,274.2 251.4,276.0 253.5,277.3 255.7,275.1 257.8,274.3 259.9,273.2 262.0,273.2 264.2,271.6 266.3,272.6 268.4,272.7 270.5,271.2 272.7,271.1 274.8,272.0 276.9,271.7 279.0,270.9 281.2,271.3 283.3,270.6 285.4,268.9 287.5,268.6 289.7,268.1 291.8,267.2 293.9,266.7 296.0,263.3 298.2,263.3 300.3,263.2 302.4,260.2 304.5,259.0 306.7,257.1 308.8,258.1 310.9,259.7 313.0,258.0 315.2,258.9 317.3,256.1 319.4,250.9 321.5,252.0 323.6,250.2 325.8,249.3 327.9,245.6 330.0,246.5 332.1,246.1 334.3,243.9 336.4,253.2 338.5,253.3 340.6,251.6 342.8,253.3 344.9,253.2 347.0,251.6 349.1,249.4 351.3,250.1 353.4,246.6 355.5,246.8 357.6,247.7 359.8,250.3 361.9,249.2 364.0,249.0 366.1,250.7 368.3,244.7 370.4,243.6 372.5,241.6 374.6,242.9 376.8,245.5 378.9,246.0 381.0,245.4 383.1,247.1 385.2,247.6 387.4,247.1 389.5,245.4 391.6,243.6 393.7,245.5 395.9,243.0 398.0,240.8 400.1,239.9 402.2,246.2 404.4,249.1 406.5,247.1 408.6,247.6 410.7,242.9 412.9,236.8 415.0,240.5 417.1,239.2 419.2,240.3 421.4,241.0 423.5,239.4 425.6,240.1 427.7,235.9 429.9,236.3 432.0,237.7 434.1,239.4 436.2,235.8 438.4,231.0 440.5,233.6 442.6,234.7 444.7,237.7 446.8,237.8 449.0,239.7 451.1,238.7 453.2,237.8 455.3,236.9 457.5,237.5 459.6,235.1 461.7,230.9 463.8,231.6 466.0,231.8 468.1,234.1 470.2,233.0 472.3,229.7 474.5,232.4 476.6,232.0 478.7,234.4 480.8,232.7 483.0,230.4 485.1,224.8 487.2,232.7 489.3,233.1 491.5,224.6 493.6,226.5 495.7,227.8 497.8,227.7 500.0,226.5 502.1,222.5 504.2,222.2 506.3,221.2 508.5,222.0 510.6,226.3 512.7,227.3 514.8,221.6 516.9,224.9 519.1,225.9 521.2,235.2 523.3,230.6 525.4,225.0 527.6,221.5 529.7,222.6 531.8,224.0 533.9,225.6 536.1,226.7 538.2,225.8 540.3,226.9 542.4,227.6 544.6,225.6 546.7,224.0 548.8,221.5 550.9,218.8 553.1,219.5 555.2,213.5 557.3,215.0 559.4,194.5 561.6,198.2 563.7,177.1 565.8,180.9 567.9,175.0 570.1,180.4 572.2,177.3 574.3,179.6 576.4,180.4 578.5,180.2 580.7,181.3 582.8,178.2 584.9,175.4 587.0,172.7 589.2,186.0 591.3,182.1 593.4,179.5 595.5,174.5 597.7,179.4 599.8,173.1 601.9,175.2 604.0,176.9 606.2,154.9 608.3,150.5 610.4,155.0 612.5,162.4 614.7,161.1 616.8,131.7 618.9,138.6 621.0,121.9 623.2,95.9 625.3,96.7 627.4,98.1 629.5,78.2 631.7,60.6 633.8,60.5 635.9,50.9 638.0,38.1 640.2,40.2 642.3,35.2 644.4,38.9 646.5,37.5 648.6,41.2 650.8,-10.8 652.9,10.8 655.0,-15.8 657.1,14.6 659.3,47.2 661.4,60.7 663.5,98.5 665.6,72.4 667.8,65.6 669.9,62.0 672.0,18.5 674.1,19.3 676.3,31.1 678.4,25.1 680.5,19.7 682.6,18.9 684.8,17.2 686.9,38.2 689.0,43.9 691.1,53.7 693.3,76.2 695.4,37.7 697.5,102.0 699.6,100.5 701.8,67.3 703.9,69.8 706.0,49.7 706.0,304.0"/><polyline fill="none" stroke="#2f7bff" stroke-width="2.5" stroke-linejoin="round" points="56.0,292.6 58.1,292.8 60.2,293.0 62.4,293.2 64.5,293.3 66.6,293.0 68.7,291.6 70.9,291.7 73.0,291.0 75.1,290.5 77.2,288.7 79.4,287.3 81.5,286.6 83.6,284.5 85.7,285.0 87.9,285.4 90.0,284.7 92.1,284.6 94.2,287.1 96.4,285.5 98.5,283.7 100.6,283.2 102.7,282.3 104.9,278.3 107.0,275.2 109.1,272.3 111.2,272.7 113.4,274.1 115.5,274.1 117.6,275.6 119.7,275.4 121.8,277.9 124.0,277.9 126.1,277.2 128.2,277.6 130.3,276.5 132.5,276.2 134.6,275.3 136.7,275.5 138.8,274.8 141.0,274.4 143.1,272.9 145.2,271.6 147.3,271.3 149.5,266.8 151.6,267.4 153.7,269.0 155.8,268.1 158.0,266.7 160.1,266.7 162.2,266.0 164.3,267.8 166.5,268.6 168.6,271.4 170.7,271.2 172.8,272.6 175.0,271.4 177.1,272.6 179.2,273.3 181.3,272.1 183.5,271.2 185.6,270.3 187.7,268.2 189.8,268.5 191.9,267.8 194.1,267.9 196.2,268.0 198.3,269.6 200.4,270.6 202.6,272.3 204.7,269.2 206.8,268.4 208.9,267.7 211.1,267.2 213.2,269.0 215.3,270.1 217.4,270.9 219.6,271.8 221.7,271.2 223.8,269.8 225.9,268.6 228.1,268.6 230.2,269.7 232.3,268.0 234.4,267.1 236.6,268.7 238.7,271.1 240.8,271.7 242.9,273.1 245.1,274.0 247.2,272.8 249.3,274.2 251.4,276.0 253.5,277.3 255.7,275.1 257.8,274.3 259.9,273.2 262.0,273.2 264.2,271.6 266.3,272.6 268.4,272.7 270.5,271.2 272.7,271.1 274.8,272.0 276.9,271.7 279.0,270.9 281.2,271.3 283.3,270.6 285.4,268.9 287.5,268.6 289.7,268.1 291.8,267.2 293.9,266.7 296.0,263.3 298.2,263.3 300.3,263.2 302.4,260.2 304.5,259.0 306.7,257.1 308.8,258.1 310.9,259.7 313.0,258.0 315.2,258.9 317.3,256.1 319.4,250.9 321.5,252.0 323.6,250.2 325.8,249.3 327.9,245.6 330.0,246.5 332.1,246.1 334.3,243.9 336.4,253.2 338.5,253.3 340.6,251.6 342.8,253.3 344.9,253.2 347.0,251.6 349.1,249.4 351.3,250.1 353.4,246.6 355.5,246.8 357.6,247.7 359.8,250.3 361.9,249.2 364.0,249.0 366.1,250.7 368.3,244.7 370.4,243.6 372.5,241.6 374.6,242.9 376.8,245.5 378.9,246.0 381.0,245.4 383.1,247.1 385.2,247.6 387.4,247.1 389.5,245.4 391.6,243.6 393.7,245.5 395.9,243.0 398.0,240.8 400.1,239.9 402.2,246.2 404.4,249.1 406.5,247.1 408.6,247.6 410.7,242.9 412.9,236.8 415.0,240.5 417.1,239.2 419.2,240.3 421.4,241.0 423.5,239.4 425.6,240.1 427.7,235.9 429.9,236.3 432.0,237.7 434.1,239.4 436.2,235.8 438.4,231.0 440.5,233.6 442.6,234.7 444.7,237.7 446.8,237.8 449.0,239.7 451.1,238.7 453.2,237.8 455.3,236.9 457.5,237.5 459.6,235.1 461.7,230.9 463.8,231.6 466.0,231.8 468.1,234.1 470.2,233.0 472.3,229.7 474.5,232.4 476.6,232.0 478.7,234.4 480.8,232.7 483.0,230.4 485.1,224.8 487.2,232.7 489.3,233.1 491.5,224.6 493.6,226.5 495.7,227.8 497.8,227.7 500.0,226.5 502.1,222.5 504.2,222.2 506.3,221.2 508.5,222.0 510.6,226.3 512.7,227.3 514.8,221.6 516.9,224.9 519.1,225.9 521.2,235.2 523.3,230.6 525.4,225.0 527.6,221.5 529.7,222.6 531.8,224.0 533.9,225.6 536.1,226.7 538.2,225.8 540.3,226.9 542.4,227.6 544.6,225.6 546.7,224.0 548.8,221.5 550.9,218.8 553.1,219.5 555.2,213.5 557.3,215.0 559.4,194.5 561.6,198.2 563.7,177.1 565.8,180.9 567.9,175.0 570.1,180.4 572.2,177.3 574.3,179.6 576.4,180.4 578.5,180.2 580.7,181.3 582.8,178.2 584.9,175.4 587.0,172.7 589.2,186.0 591.3,182.1 593.4,179.5 595.5,174.5 597.7,179.4 599.8,173.1 601.9,175.2 604.0,176.9 606.2,154.9 608.3,150.5 610.4,155.0 612.5,162.4 614.7,161.1 616.8,131.7 618.9,138.6 621.0,121.9 623.2,95.9 625.3,96.7 627.4,98.1 629.5,78.2 631.7,60.6 633.8,60.5 635.9,50.9 638.0,38.1 640.2,40.2 642.3,35.2 644.4,38.9 646.5,37.5 648.6,41.2 650.8,-10.8 652.9,10.8 655.0,-15.8 657.1,14.6 659.3,47.2 661.4,60.7 663.5,98.5 665.6,72.4 667.8,65.6 669.9,62.0 672.0,18.5 674.1,19.3 676.3,31.1 678.4,25.1 680.5,19.7 682.6,18.9 684.8,17.2 686.9,38.2 689.0,43.9 691.1,53.7 693.3,76.2 695.4,37.7 697.5,102.0 699.6,100.5 701.8,67.3 703.9,69.8 706.0,49.7"/><text x="56.0" y="328" font-size="12" text-anchor="middle" fill="var(--muted)">21-01-04</text><text x="166.5" y="328" font-size="12" text-anchor="middle" fill="var(--muted)">22-01-07</text><text x="274.8" y="328" font-size="12" text-anchor="middle" fill="var(--muted)">23-01-06</text><text x="383.1" y="328" font-size="12" text-anchor="middle" fill="var(--muted)">24-01-05</text><text x="493.6" y="328" font-size="12" text-anchor="middle" fill="var(--muted)">25-01-03</text><text x="601.9" y="328" font-size="12" text-anchor="middle" fill="var(--muted)">26-01-02</text><text x="706.0" y="328" font-size="12" text-anchor="end" fill="var(--muted)">26-12-18</text><circle cx="706.0" cy="49.7" r="4" fill="#2f7bff"/><text x="700.0" y="39.7" font-size="13" font-weight="700" text-anchor="end" fill="var(--ink)">2,223K</text></svg>
+    <div class="pickhead"><h3>月度回報</h3><span>紅漲綠跌 · 滑過柱子看月份</span></div>
+    <svg class="chart" viewBox="0 0 720 260" role="img" aria-label="月度回報柱狀圖，2021年1月至2026年12月"><line x1="48" x2="706" y1="226.0" y2="226.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="230.0" font-size="12" text-anchor="end" fill="var(--muted)">-60%</text><line x1="48" x2="706" y1="191.0" y2="191.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="195.0" font-size="12" text-anchor="end" fill="var(--muted)">-40%</text><line x1="48" x2="706" y1="156.0" y2="156.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="160.0" font-size="12" text-anchor="end" fill="var(--muted)">-20%</text><line x1="48" x2="706" y1="121.0" y2="121.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="125.0" font-size="12" text-anchor="end" fill="var(--muted)">0%</text><line x1="48" x2="706" y1="86.0" y2="86.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="90.0" font-size="12" text-anchor="end" fill="var(--muted)">20%</text><line x1="48" x2="706" y1="51.0" y2="51.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="55.0" font-size="12" text-anchor="end" fill="var(--muted)">40%</text><line x1="48" x2="706" y1="16.0" y2="16.0" stroke="var(--line)" stroke-dasharray="4 4"/><text x="40" y="20.0" font-size="12" text-anchor="end" fill="var(--muted)">60%</text><rect x="48.5" y="121.0" width="8.1" height="11.2" fill="var(--down)"><title>2021-01 -6.42%</title></rect><text x="52.6" y="250" font-size="12" text-anchor="middle" fill="var(--muted)">2021</text><rect x="57.6" y="94.5" width="8.1" height="26.5" fill="var(--up)"><title>2021-02 +15.16%</title></rect><rect x="66.8" y="52.6" width="8.1" height="68.4" fill="var(--up)"><title>2021-03 +39.11%</title></rect><rect x="75.9" y="98.8" width="8.1" height="22.2" fill="var(--up)"><title>2021-04 +12.66%</title></rect><rect x="85.1" y="116.9" width="8.1" height="4.1" fill="var(--up)"><title>2021-05 +2.35%</title></rect><rect x="94.2" y="20.8" width="8.1" height="100.2" fill="var(--up)"><title>2021-06 +57.23%</title></rect><rect x="103.3" y="121.0" width="8.1" height="14.9" fill="var(--down)"><title>2021-07 -8.54%</title></rect><rect x="112.5" y="121.0" width="8.1" height="7.5" fill="var(--down)"><title>2021-08 -4.27%</title></rect><rect x="121.6" y="107.7" width="8.1" height="13.3" fill="var(--up)"><title>2021-09 +7.58%</title></rect><rect x="130.8" y="102.3" width="8.1" height="18.7" fill="var(--up)"><title>2021-10 +10.69%</title></rect><rect x="139.9" y="103.8" width="8.1" height="17.2" fill="var(--up)"><title>2021-11 +9.81%</title></rect><rect x="149.0" y="117.9" width="8.1" height="3.1" fill="var(--up)"><title>2021-12 +1.76%</title></rect><rect x="158.2" y="121.0" width="8.1" height="23.4" fill="var(--down)"><title>2022-01 -13.35%</title></rect><text x="162.2" y="250" font-size="12" text-anchor="middle" fill="var(--muted)">2022</text><rect x="167.3" y="121.0" width="8.1" height="3.8" fill="var(--down)"><title>2022-02 -2.17%</title></rect><rect x="176.4" y="96.7" width="8.1" height="24.3" fill="var(--up)"><title>2022-03 +13.87%</title></rect><rect x="185.6" y="121.0" width="8.1" height="3.0" fill="var(--down)"><title>2022-04 -1.74%</title></rect><rect x="194.7" y="113.7" width="8.1" height="7.3" fill="var(--up)"><title>2022-05 +4.17%</title></rect><rect x="203.9" y="121.0" width="8.1" height="3.9" fill="var(--down)"><title>2022-06 -2.21%</title></rect><rect x="213.0" y="119.0" width="8.1" height="2.0" fill="var(--up)"><title>2022-07 +1.12%</title></rect><rect x="222.1" y="113.5" width="8.1" height="7.5" fill="var(--up)"><title>2022-08 +4.26%</title></rect><rect x="231.3" y="121.0" width="8.1" height="32.6" fill="var(--down)"><title>2022-09 -18.65%</title></rect><rect x="240.4" y="121.0" width="8.1" height="15.5" fill="var(--down)"><title>2022-10 -8.88%</title></rect><rect x="249.6" y="96.6" width="8.1" height="24.4" fill="var(--up)"><title>2022-11 +13.92%</title></rect><rect x="258.7" y="111.1" width="8.1" height="9.9" fill="var(--up)"><title>2022-12 +5.65%</title></rect><rect x="267.8" y="115.6" width="8.1" height="5.4" fill="var(--up)"><title>2023-01 +3.07%</title></rect><text x="271.9" y="250" font-size="12" text-anchor="middle" fill="var(--muted)">2023</text><rect x="277.0" y="113.7" width="8.1" height="7.3" fill="var(--up)"><title>2023-02 +4.19%</title></rect><rect x="286.1" y="94.5" width="8.1" height="26.5" fill="var(--up)"><title>2023-03 +15.15%</title></rect><rect x="295.2" y="94.2" width="8.1" height="26.8" fill="var(--up)"><title>2023-04 +15.30%</title></rect><rect x="304.4" y="120.7" width="8.1" height="1.0" fill="var(--up)"><title>2023-05 +0.17%</title></rect><rect x="313.5" y="92.4" width="8.1" height="28.6" fill="var(--up)"><title>2023-06 +16.32%</title></rect><rect x="322.7" y="114.6" width="8.1" height="6.4" fill="var(--up)"><title>2023-07 +3.63%</title></rect><rect x="331.8" y="121.0" width="8.1" height="17.6" fill="var(--down)"><title>2023-08 -10.03%</title></rect><rect x="340.9" y="99.1" width="8.1" height="21.9" fill="var(--up)"><title>2023-09 +12.52%</title></rect><rect x="350.1" y="121.0" width="8.1" height="8.2" fill="var(--down)"><title>2023-10 -4.71%</title></rect><rect x="359.2" y="96.8" width="8.1" height="24.2" fill="var(--up)"><title>2023-11 +13.82%</title></rect><rect x="368.4" y="121.0" width="8.1" height="10.2" fill="var(--down)"><title>2023-12 -5.85%</title></rect><rect x="377.5" y="113.7" width="8.1" height="7.3" fill="var(--up)"><title>2024-01 +4.19%</title></rect><text x="381.6" y="250" font-size="12" text-anchor="middle" fill="var(--muted)">2024</text><rect x="386.6" y="110.9" width="8.1" height="10.1" fill="var(--up)"><title>2024-02 +5.76%</title></rect><rect x="395.8" y="121.0" width="8.1" height="22.1" fill="var(--down)"><title>2024-03 -12.65%</title></rect><rect x="404.9" y="89.7" width="8.1" height="31.3" fill="var(--up)"><title>2024-04 +17.87%</title></rect><rect x="414.1" y="116.9" width="8.1" height="4.1" fill="var(--up)"><title>2024-05 +2.37%</title></rect><rect x="423.2" y="120.6" width="8.1" height="1.0" fill="var(--up)"><title>2024-06 +0.21%</title></rect><rect x="432.3" y="121.0" width="8.1" height="5.8" fill="var(--down)"><title>2024-07 -3.30%</title></rect><rect x="441.5" y="118.1" width="8.1" height="2.9" fill="var(--up)"><title>2024-08 +1.68%</title></rect><rect x="450.6" y="109.8" width="8.1" height="11.2" fill="var(--up)"><title>2024-09 +6.42%</title></rect><rect x="459.8" y="118.5" width="8.1" height="2.5" fill="var(--up)"><title>2024-10 +1.44%</title></rect><rect x="468.9" y="118.2" width="8.1" height="2.8" fill="var(--up)"><title>2024-11 +1.61%</title></rect><rect x="478.0" y="103.8" width="8.1" height="17.2" fill="var(--up)"><title>2024-12 +9.85%</title></rect><rect x="487.2" y="121.0" width="8.1" height="7.2" fill="var(--down)"><title>2025-01 -4.11%</title></rect><text x="491.2" y="250" font-size="12" text-anchor="middle" fill="var(--muted)">2025</text><rect x="496.3" y="110.8" width="8.1" height="10.2" fill="var(--up)"><title>2025-02 +5.85%</title></rect><rect x="505.4" y="121.0" width="8.1" height="9.9" fill="var(--down)"><title>2025-03 -5.68%</title></rect><rect x="514.6" y="112.0" width="8.1" height="9.0" fill="var(--up)"><title>2025-04 +5.17%</title></rect><rect x="523.7" y="121.0" width="8.1" height="8.8" fill="var(--down)"><title>2025-05 -5.00%</title></rect><rect x="532.9" y="115.6" width="8.1" height="5.4" fill="var(--up)"><title>2025-06 +3.10%</title></rect><rect x="542.0" y="97.3" width="8.1" height="23.7" fill="var(--up)"><title>2025-07 +13.55%</title></rect><rect x="551.1" y="50.5" width="8.1" height="70.5" fill="var(--up)"><title>2025-08 +40.28%</title></rect><rect x="560.3" y="121.0" width="8.1" height="2.8" fill="var(--down)"><title>2025-09 -1.60%</title></rect><rect x="569.4" y="119.8" width="8.1" height="1.2" fill="var(--up)"><title>2025-10 +0.68%</title></rect><rect x="578.6" y="121.0" width="8.1" height="5.4" fill="var(--down)"><title>2025-11 -3.07%</title></rect><rect x="587.7" y="109.2" width="8.1" height="11.8" fill="var(--up)"><title>2025-12 +6.77%</title></rect><rect x="596.8" y="95.6" width="8.1" height="25.4" fill="var(--up)"><title>2026-01 +14.51%</title></rect><text x="600.9" y="250" font-size="12" text-anchor="middle" fill="var(--muted)">2026</text><rect x="606.0" y="93.6" width="8.1" height="27.4" fill="var(--up)"><title>2026-02 +15.64%</title></rect><rect x="615.1" y="103.1" width="8.1" height="17.9" fill="var(--up)"><title>2026-03 +10.22%</title></rect><rect x="624.2" y="62.8" width="8.1" height="58.2" fill="var(--up)"><title>2026-04 +33.24%</title></rect><rect x="633.4" y="112.7" width="8.1" height="8.3" fill="var(--up)"><title>2026-05 +4.73%</title></rect><rect x="642.5" y="91.7" width="8.1" height="29.3" fill="var(--up)"><title>2026-06 +16.72%</title></rect><rect x="651.7" y="121.0" width="8.1" height="58.8" fill="var(--down)"><title>2026-07 -33.58%</title></rect><rect x="660.8" y="52.4" width="8.1" height="68.6" fill="var(--up)"><title>2026-08 +39.19%</title></rect><rect x="669.9" y="117.1" width="8.1" height="3.9" fill="var(--up)"><title>2026-09 +2.20%</title></rect><rect x="679.1" y="121.0" width="8.1" height="25.1" fill="var(--down)"><title>2026-10 -14.36%</title></rect><rect x="688.2" y="121.0" width="8.1" height="24.2" fill="var(--down)"><title>2026-11 -13.85%</title></rect><rect x="697.4" y="89.6" width="8.1" height="31.4" fill="var(--up)"><title>2026-12 +17.94%</title></rect></svg>
+    <p class="disc">月度回報以每月最後交易日淨值對上月最後交易日計算（2021-01 對 2021-01-04 起點、2026-12 至 12/18）。最佳月 2021-06 +57.23%、最差月 2026-07 -33.58%。</p>
+  </section>
+
   <section class="signal" aria-label="強勢族群進出場規則" style="margin-top:16px">
     <header><h2>進出場規則（不能死抱）</h2><span class="sigcount">平均抱約 23 個交易日</span></header>
     <ul class="tacond">
@@ -2000,7 +2018,7 @@ function fetchTaLive(force){
   if(!force&&TA_LIVE.fetchedAt&&(Date.now()-TA_LIVE.fetchedAt.getTime())<20000)
     return Promise.resolve();
   var codes={},list=[];
-  TA_CANDS.concat(TA_HOLDS,SIM_BATCH.holds,ORIG_CANDS).forEach(function(x){ /* 含 4577 達航科技（6234 高僑已在 TA_HOLDS/TA_CANDS）：不在 data.json 也抓得到最新價，codes 去重 */
+  TA_CANDS.concat(TA_HOLDS,SIM_BATCH.holds,ORIG_CANDS,SS_HOLDS).forEach(function(x){ /* 含 4577 達航科技（6234 高僑已在 TA_HOLDS/TA_CANDS）：不在 data.json 也抓得到最新價，codes 去重 */
     if(!codes[x.code]){codes[x.code]=1;list.push("TWS:"+x.code+":STOCK");}});
   TA_LIVE.inFlight=true; updateTaLiveBar();
   return fetchJson("https://ws.api.cnyes.com/ws/api/v1/quote/quotes/"
@@ -2024,7 +2042,7 @@ function fetchTaLive(force){
     .catch(function(e){TA_LIVE.error=(e&&e.message)||String(e);})
     .then(function(){
       TA_LIVE.inFlight=false;
-      renderTurnaround(); renderOrig();
+      renderTurnaround(); renderOrig(); renderSectorSwing();
       renderSim(); /* 4577 等模擬持股用剛抓到的最新報價重算損益 */
     });
 }
@@ -2241,6 +2259,82 @@ function renderOrig(){
       +'<details style="margin:0"><summary style="padding:6px 16px">展開全部 42 筆買賣明細</summary>'
       +tr.slice(12).map(orow).join("")+"</details>";
   }
+}
+
+
+/* ===== 強勢族群中波段：本期名單未實現（2026-12-18掃描、12-21開盤買，
+   立端漲停開盤跳過）；現價用鉅亨即時/頁面最新收盤，備援2026-12-31收盤 ===== */
+var SS_CAP=100000, SS_COST=0.99218;
+var SS_HOLDS=[
+  {code:"6590",name:"普鴻",mkt:"上櫃",sector:"軟體-企業應用",leader:true,scanPx:204.00,entryPx:205.00,fbPx:251.00,fbDate:"2026-12-31"},
+  {code:"6614",name:"資拓宏宇",mkt:"上市",sector:"軟體-企業應用",leader:false,scanPx:78.10,entryPx:80.00,fbPx:97.20,fbDate:"2026-12-31"},
+  {code:"6874",name:"倍力",mkt:"上櫃",sector:"軟體-企業應用",leader:false,scanPx:85.50,entryPx:86.80,fbPx:87.50,fbDate:"2026-12-31"},
+  {code:"6533",name:"晶心科",mkt:"上市",sector:"矽智財IP",leader:true,scanPx:244.50,entryPx:246.00,fbPx:257.00,fbDate:"2026-12-31"},
+  {code:"6643",name:"M31",mkt:"上櫃",sector:"矽智財IP",leader:false,scanPx:333.00,entryPx:333.50,fbPx:314.00,fbDate:"2026-12-31"},
+  {code:"6245",name:"立端",mkt:"上櫃",sector:"網路安全設備",leader:true,scanPx:140.00,entryPx:154.00,fbPx:166.00,fbDate:"2026-12-31",skipped:true},
+  {code:"7714",name:"創泓科技",mkt:"上櫃",sector:"網路安全設備",leader:false,scanPx:214.00,entryPx:224.00,fbPx:282.00,fbDate:"2026-12-31"},
+  {code:"6690",name:"安碁資訊",mkt:"上櫃",sector:"網路安全設備",leader:false,scanPx:333.00,entryPx:354.00,fbPx:449.50,fbDate:"2026-12-31"}
+];
+function renderSectorSwing(){
+  var sumEl=document.getElementById("sssum"); if(!sumEl)return;
+  var per=SS_CAP/9;
+  var rows=SS_HOLDS.map(function(h){
+    var cands=[{px:h.fbPx,date:h.fbDate,src:"備援收盤（2026-12-31）",pri:0}];
+    var s=state.data.stocks?state.data.stocks[h.code]:null;
+    if(s&&s.close>0)cands.push({px:s.close,
+      date:(state.partial&&h.mkt==="上櫃")?state.partial.otc:state.data.date,
+      src:"頁面最新收盤",pri:1});
+    var q=(typeof TA_LIVE!=="undefined"&&TA_LIVE.quotes)?TA_LIVE.quotes[h.code]:null;
+    if(q&&q.price>0&&q.ts)cands.push({px:q.price,
+      date:taTaipeiParts(new Date(q.ts*1000)).date,
+      src:"鉅亨最新報價",pri:2});
+    cands.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.pri-b.pri;});
+    var best=cands[cands.length-1];
+    var net=(best.px/h.entryPx*SS_COST-1)*100;
+    return {h:h,px:best.px,pxDate:best.date,src:best.src,net:net,
+      gross:(best.px/h.entryPx-1)*100,
+      shares:Math.floor(per/h.entryPx),pnl:h.skipped?0:per*net/100};
+  });
+  var bought=rows.filter(function(r){return !r.h.skipped;});
+  var invested=per*bought.length;
+  var pnl=bought.reduce(function(a,r){return a+r.pnl;},0);
+  var retInv=invested?pnl/invested*100:0;
+  var asOf=rows.reduce(function(a,r){return r.pxDate>a?r.pxDate:a;},"");
+  var stale=rows.filter(function(r){return r.pxDate<asOf;});
+  document.getElementById("ssstatus").textContent=
+    "買進 "+bought.length+" 檔 · 立端漲停跳過 · 現價至 "+asOf+(stale.length?"（混合日期）":"");
+  sumEl.innerHTML=
+    '<div><div class="k">目前未實現損益</div><div class="v mono '+cls(pnl)+'">'
+    +(pnl>=0?"+":"")+simMoney(pnl)+' 元</div><div class="sub">投入約 '+simMoney(invested)
+    +' 元（'+bought.length+' 檔 × 約 '+simMoney(per)+' 元）報酬 <b class="'+cls(retInv)+'">'+pct(retInv)+'</b>，含費稅滑價估算</div></div>'
+    +'<div><div class="k">模擬權益（10 萬起）</div><div class="v mono">'+simMoney(SS_CAP+pnl)+' 元</div>'
+    +'<div class="sub">現金保留約 '+simMoney(SS_CAP-invested)+' 元（立端跳過的 1/9＋矽智財少 1 檔的 1/9）</div></div>'
+    +'<div><div class="k">買進日 / 掃描日</div><div class="v mono">12/21 開盤</div>'
+    +'<div class="sub">2026-12-18 收盤掃描，隔一個交易日開盤買；立端漲停開盤跳過</div></div>'
+    +'<div><div class="k">現價日期</div><div class="v mono">'+esc(asOf)+'</div>'
+    +'<div class="sub">'+(stale.length?"有 "+stale.length+" 檔現價日期落後，損益為混合日期估算":"開頁自動抓最新報價／收盤重算")+'</div></div>';
+  document.getElementById("ssholds").innerHTML=rows.map(function(r,i){
+    var h=r.h;
+    return '<div class="hold"><span class="rank mono">'+(i+1)+"</span>"
+      +'<span><span class="hname">'+esc(h.name)+(h.leader?" ★龍頭":"")+'</span><span class="pcode mono">'
+      +esc(h.code)+" · "+esc(h.sector)+"</span>"
+      +'<span class="hmeta" style="display:block">'
+      +(h.skipped?"漲停開盤，照規則跳過不追、未買進":"零股約 "+r.shares.toLocaleString()+" 股（投入約 "+simMoney(per)+" 元）")
+      +"</span></span>"
+      +'<span class="hnum hentry"><span class="big mono">'+fmtPrice(h.entryPx)+'</span>'
+      +'<small>'+(h.skipped?"12/21 漲停開盤價":"買進價 · 2026-12-21 開盤")+'</small>'
+      +'<small>掃描收盤 '+fmtPrice(h.scanPx)+'（12/18）</small></span>'
+      +'<span class="hnum hnow"><span class="big mono">'+fmtPrice(r.px)+'</span>'
+      +'<small>現價 · '+esc(r.pxDate)+'</small><small>'+esc(r.src)+"</small></span>"
+      +'<span class="hnum hpnl"><span class="big mono '+(h.skipped?"flat":cls(r.net))+'">'
+      +(h.skipped?"未買進":pct(r.net))+'</span>'
+      +'<small>'+(h.skipped?"不計入未實現":"未實現 <b class=\""+cls(r.pnl)+"\">"+(r.pnl>=0?"+":"")+simMoney(r.pnl)+" 元</b>")
+      +'</small><small>未扣費稅漲跌 '+pct(r.gross)+"</small></span></div>";
+  }).join("");
+  document.getElementById("ssnote").innerHTML=
+    "<b>目前結論：</b>本期名單模擬買進 "+bought.length+" 檔，未實現 <b class=\""+cls(pnl)+"\">"
+    +(pnl>=0?"+":"")+simMoney(pnl)+" 元（"+pct(retInv)+"）</b>。前 20 個交易日不賣，之後才檢查跌破 20MA／族群掉出前 5／RS 跌破 +4pp，抱滿 40 天強制賣。"
+    +(stale.length?" 目前有 "+stale.length+" 檔現價日期落後（"+stale.map(function(r){return esc(r.h.code)+" "+esc(r.pxDate);}).join("、")+"），更新收盤補齊後再看。":"");
 }
 
 /* 候選股票前5檔（示意）：剔除資金流出族群，每族群取成交值最大且當日上漲、股價≤1000的代表股，
@@ -2816,7 +2910,7 @@ function renderDetail(){
 function render(){
   var list=filtered();
   if(list.length && !list.some(function(g){return g.name===state.sel;})) state.sel=list[0].name;
-  renderSummary(); renderSignal(); renderContra(); renderTurnaround(); renderOrig(); renderSavings(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
+  renderSummary(); renderSignal(); renderContra(); renderTurnaround(); renderOrig(); renderSectorSwing(); renderSavings(); renderCats(); renderHeat(list); renderRows(list); renderDetail();
 }
 
 function showTab(name,scrollTop){
@@ -2831,7 +2925,7 @@ function showTab(name,scrollTop){
   document.getElementById("page-sectorswing").hidden=name!=="sectorswing";
   document.getElementById("page-savings").hidden=name!=="savings";
   if(name==="contra")ensureHist();
-  if(name==="turnaround"||name==="orig")fetchTaLive(false);
+  if(name==="turnaround"||name==="orig"||name==="sectorswing")fetchTaLive(false);
   if(name==="savings")fetchSavLive(false);
   if(scrollTop)window.scrollTo({top:0,behavior:"auto"});
 }
