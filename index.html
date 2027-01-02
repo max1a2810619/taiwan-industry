@@ -728,7 +728,11 @@ jobs:
           json.dump(hist, open("hist.json", "w"), separators=(",", ":"))
           def synth_ghist(groups, hist, keep=120, warm=170):
               # hist: {code: [[date,o,h,l,c,value],...]} adjusted OHLC
-              all_dates = sorted({r[0] for rows in hist.values() for r in rows})[-warm:]
+              _cov = {}
+              for _rows in hist.values():
+                  for _r in _rows: _cov[_r[0]] = _cov.get(_r[0], 0) + 1
+              _min = max(300, len(hist) * 0.5)
+              all_dates = sorted(d for d, n in _cov.items() if n >= _min)[-warm:]
               by = {code: {r[0]: r for r in rows} for code, rows in hist.items()}
               out = {}
               for cat, name, codes in groups:
@@ -784,7 +788,11 @@ jobs:
               return {"dates": all_dates[-keep:], "g": out}
           ghist = synth_ghist(groups, hist)
           # --- 個股逆勢統計 sstat（近5/10/20、乖離、量能、跌盤日抗跌、均線比）---
-          all_dates2 = sorted({r[0] for rows in hist.values() for r in rows})
+          _cov2 = {}
+          for _rows in hist.values():
+              for _r in _rows[-35:]: _cov2[_r[0]] = _cov2.get(_r[0], 0) + 1
+          _min2 = max(300, len(hist) * 0.5)
+          all_dates2 = sorted(d for d, n in _cov2.items() if n >= _min2)
           by2 = {c: {r[0]: r for r in rows[-80:]} for c, rows in hist.items()}
           mktd = {}
           for i in range(max(1, len(all_dates2)-30), len(all_dates2)):
@@ -800,10 +808,10 @@ jobs:
               for d in ds: p *= 1+mktd.get(d, 0)/100
               return (p-1)*100
           def ddays(win):
-              dd = [d for d in all_dates2[-win:] if mktd.get(d, 0) <= -0.5]
-              return dd if len(dd) >= 2 else [d for d in all_dates2[-win:] if mktd.get(d, 0) < 0]
+              return [d for d in all_dates2[-win:] if mktd.get(d, 0) <= -0.5]
           d10, d20 = ddays(10), ddays(20)
-          sstat = {"date": all_dates2[-1], "mkt": {"r5": round(cum2(all_dates2[-5:]),2),
+          sstat = {"date": all_dates2[-1], "mkt": {"d1": round(mktd.get(all_dates2[-1], 0),2),
+              "r5": round(cum2(all_dates2[-5:]),2),
               "r10": round(cum2(all_dates2[-10:]),2), "r20": round(cum2(all_dates2[-20:]),2),
               "d10": d10, "d10m": round(cum2(d10),2), "d20": d20, "d20m": round(cum2(d20),2)}, "s": {}}
           for c, rows in hist.items():
@@ -2457,14 +2465,20 @@ function fmtPrice(p){
 }
 function computeSstat(hist){
   if(!hist||typeof hist!=="object")return null;
-  var datesMap={},dates=[],by={};
+  var datesMap={},dates=[],by={},cover={};
   Object.keys(hist).forEach(function(c){
     var rows=hist[c]||[],m={};
     rows.slice(-80).forEach(function(r){m[r[0]]=r;});
     by[c]=m;
     rows.slice(-35).forEach(function(r){
+      cover[r[0]]=(cover[r[0]]||0)+1;
       if(!datesMap[r[0]]){datesMap[r[0]]=1;dates.push(r[0]);}});
   });
+  /* 覆蓋率門檻：只有少數回補股有的日期（例：2026-12-30 全市場缺列、
+     僅7檔短歷史股有）不進日期軸，避免子集綁架大盤代理與跌盤日判定；
+     缺日當天漲跌已編碼在下一列收盤，跳過該日不影響單日漲跌口徑。 */
+  var minCover=Math.max(300,Object.keys(hist).length*0.5);
+  dates=dates.filter(function(d){return cover[d]>=minCover;});
   dates.sort();
   if(dates.length<21)return null;
   var dateIdx={}; dates.forEach(function(d,i){dateIdx[d]=i;});
@@ -2479,14 +2493,14 @@ function computeSstat(hist){
   function cum(ds){var p=1;ds.forEach(function(d){p*=1+(mkt[d]||0)/100;});
     return (p-1)*100;}
   function downDays(win){
-    var dd=dates.slice(-win).filter(function(d){return (mkt[d]||0)<=-0.5;});
-    if(dd.length<2)dd=dates.slice(-win).filter(function(d){return (mkt[d]||0)<0;});
-    return dd;
+    /* 跌盤日定義就是代理跌>=0.5%，不足2天就照實列，不放寬到<0冒充 */
+    return dates.slice(-win).filter(function(d){return (mkt[d]||0)<=-0.5;});
   }
   function rr(x,n){return x==null||!isFinite(x)?null:Math.round(x*Math.pow(10,n))/Math.pow(10,n);}
   var d10=downDays(10),d20=downDays(20);
   var out={date:dates[dates.length-1],
-    mkt:{r5:rr(cum(dates.slice(-5)),2),r10:rr(cum(dates.slice(-10)),2),
+    mkt:{d1:rr(mkt[dates[dates.length-1]],2),
+      r5:rr(cum(dates.slice(-5)),2),r10:rr(cum(dates.slice(-10)),2),
       r20:rr(cum(dates.slice(-20)),2),d10:d10,d10m:rr(cum(d10),2),
       d20:d20,d20m:rr(cum(d20),2)},s:{}};
   Object.keys(hist).forEach(function(c){
@@ -2656,6 +2670,10 @@ function renderContra(){
   var all=[]; gs.forEach(function(g){g.members.forEach(function(m){
     all.push({m:m,g:g,st:statOf(m.code)});});});
   var mkt1=all.reduce(function(a,x){return a+x.m.pct*x.m.value;},0)/total;
+  /* 統計日與資料日相同時，今日代理用跌盤日同一條序列（sstat.mkt.d1），
+     同頁不再出現兩種口徑；舊版每日檔無 d1 時才用個股漲幅加權。 */
+  var sm0=state.sstat&&state.sstat.mkt?state.sstat.mkt:null;
+  if(sm0&&sm0.d1!=null&&state.sstat.date===state.data.date)mkt1=sm0.d1;
   var up=all.filter(function(x){return x.m.pct>0;}).length;
   var down=all.filter(function(x){return x.m.pct<0;}).length;
   var sm=state.sstat&&state.sstat.mkt?state.sstat.mkt:null;
@@ -3199,9 +3217,12 @@ function appendDayToHist(hist,iso,dayStocks){
 function round3(x){return Math.round(x*1000)/1000;}
 function synthGhist(hist){
   /* 與每日 workflow 相同算法：成分股還原權息日線以成交值加權合成族群指數 */
-  var dateSet={},allDates=[];
+  var dateSet={},allDates=[],coverG={};
   Object.keys(hist).forEach(function(c){(hist[c]||[]).forEach(function(r){
+    coverG[r[0]]=(coverG[r[0]]||0)+1;
     if(!dateSet[r[0]]){dateSet[r[0]]=1;allDates.push(r[0]);}});});
+  var minCoverG=Math.max(300,Object.keys(hist).length*0.5);
+  allDates=allDates.filter(function(d){return coverG[d]>=minCoverG;});
   allDates.sort(); allDates=allDates.slice(-170);
   var by={}; Object.keys(hist).forEach(function(c){
     var m={}; (hist[c]||[]).forEach(function(r){m[r[0]]=r;}); by[c]=m;});
